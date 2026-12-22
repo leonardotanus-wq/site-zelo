@@ -225,21 +225,22 @@ mark.todo{background:var(--marca);color:#3a2f00;padding:.05em .4em;border-radius
 .foto video{display:block;width:100%;height:auto;aspect-ratio:848/480;background:#000;border-radius:var(--raio)}
 .foto figcaption{font-size:.9rem;color:var(--suave);margin-top:.6rem}
 
-/* galeria em carrossel: a imagem do centro fica maior, as vizinhas aparecem menores dos lados */
+/* galeria em carrossel: a imagem do centro fica grande e as outras viram miniaturas clicáveis dos lados */
 .galeria{padding-bottom:clamp(2.5rem,6vw,4.5rem)}
 .carrossel{margin-top:2.5rem}
-.trilho{--alt:clamp(15rem,44vw,33rem);display:flex;align-items:center;gap:clamp(.5rem,2vw,1.5rem);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:1.5rem 50%;margin:0;list-style:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.trilho::-webkit-scrollbar{display:none}
-.slide{flex:none;height:var(--alt);max-width:86vw;scroll-snap-align:center;border-radius:var(--raio);overflow:hidden;background:#000;transform:scale(.72);opacity:.45;transition:transform .35s ease,opacity .35s ease;cursor:pointer}
-.slide.ativo{transform:scale(1);opacity:1;cursor:default;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.palco{--alt:clamp(16rem,44vw,33rem);height:var(--alt);overflow:hidden;position:relative;touch-action:pan-y}
+.trilho{display:flex;align-items:center;gap:.75rem;height:100%;margin:0;padding:0;list-style:none;will-change:transform;transition:transform .4s ease}
+.slide{flex:none;height:34%;border-radius:var(--raio);overflow:hidden;background:#000;cursor:pointer;transition:width .4s ease,height .4s ease}
+.slide.ativo{height:100%;cursor:default;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.slide:not(.ativo):hover{outline:3px solid var(--ciano);outline-offset:-3px}
 .slide img,.slide video{display:block;width:100%;height:100%;object-fit:cover}
-.slide video{object-fit:contain;background:#000}
+.slide.ativo video{object-fit:contain}
 .slide:not(.ativo) video{pointer-events:none}
-.controles{display:flex;align-items:center;justify-content:center;gap:1.25rem;margin-top:.75rem}
+.controles{display:flex;align-items:center;justify-content:center;gap:1.25rem;margin-top:1.5rem}
 .controles .legenda{margin:0;max-width:34rem;text-align:center;font-weight:600;color:#fff;min-height:3.2em;display:flex;flex-direction:column;justify-content:center}
 .controles .conta{display:block;font-weight:400;font-size:.9rem;color:#BCD6EA}
 .seta{flex:none;width:3.25rem;height:3.25rem;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
 .seta:hover{background:rgba(255,255,255,.14)}
 .seta:disabled{opacity:.3;cursor:default}
 .seta svg{width:1.4rem;height:1.4rem}
-@media (max-width:640px){.trilho{--alt:78vw}.slide{max-width:84vw}}
+@media (max-width:640px){.palco{--alt:92vw}.trilho{gap:.5rem}.slide{height:26%}}

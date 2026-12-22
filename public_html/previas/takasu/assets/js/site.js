@@ -40,42 +40,50 @@ var WHATSAPP = "5511947338061";
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
-  // galeria em carrossel
+  // galeria em carrossel: item do centro grande, os demais como miniaturas clicáveis
   document.querySelectorAll("[data-carrossel]").forEach(function (c) {
-    var trilho = c.querySelector(".trilho");
+    var palco = c.querySelector(".palco"), trilho = c.querySelector(".trilho");
     var slides = Array.prototype.slice.call(trilho.querySelectorAll(".slide"));
     var legenda = c.querySelector(".legenda [data-legenda]"), conta = c.querySelector(".legenda [data-conta]");
     var setas = c.querySelectorAll(".seta");
-    var atual = -1;
-    function centro(el) { return el.offsetLeft - trilho.offsetLeft + el.offsetWidth / 2; }
-    function marca() {
-      var meio = trilho.scrollLeft + trilho.clientWidth / 2, melhor = 0, dist = Infinity;
-      slides.forEach(function (s, i) { var d = Math.abs(centro(s) - meio); if (d < dist) { dist = d; melhor = i; } });
-      if (melhor === atual) return;
-      atual = melhor;
+    var atual = 0;
+    function monta() {
+      var W = palco.clientWidth, H = palco.clientHeight;
+      if (!W || !H) return;
+      var celular = W < 640, gap = celular ? 8 : 12, hMini = H * (celular ? 0.26 : 0.34), x = 0, meio = 0;
       slides.forEach(function (s, i) {
+        var r = Number(s.getAttribute("data-razao")) || 1.5, h, w;
+        if (i === atual) { h = Math.min(H, (W * (celular ? 0.86 : 0.62)) / r); w = h * r; meio = x + w / 2; }
+        else { h = hMini; w = Math.min(h * r, hMini * 1.6); }
+        s.style.height = h + "px"; s.style.width = w + "px";
         s.classList.toggle("ativo", i === atual);
-        var v = s.querySelector("video"); if (v && i !== atual && !v.paused) v.pause();
+        s.setAttribute("aria-current", i === atual ? "true" : "false");
+        var v = s.querySelector("video"); if (v) { v.controls = (i === atual); if (i !== atual && !v.paused) v.pause(); }
+        x += w + gap;
       });
+      trilho.style.transform = "translateX(" + (W / 2 - meio) + "px)";
       if (legenda) legenda.textContent = slides[atual].getAttribute("data-legenda");
       if (conta) conta.textContent = (atual + 1) + " de " + slides.length;
       setas[0].disabled = atual === 0; setas[1].disabled = atual === slides.length - 1;
     }
-    function vai(i) {
-      i = Math.max(0, Math.min(slides.length - 1, i));
-      trilho.scrollTo({ left: centro(slides[i]) - trilho.clientWidth / 2, behavior: "smooth" });
-    }
-    var espera;
-    trilho.addEventListener("scroll", function () { clearTimeout(espera); espera = setTimeout(marca, 60); });
-    window.addEventListener("resize", marca);
+    function vai(i) { atual = Math.max(0, Math.min(slides.length - 1, i)); monta(); }
     setas.forEach(function (b) { b.addEventListener("click", function () { vai(atual + Number(b.getAttribute("data-dir"))); }); });
     slides.forEach(function (s, i) { s.addEventListener("click", function () { if (i !== atual) vai(i); }); });
-    trilho.addEventListener("keydown", function (e) {
+    palco.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") { e.preventDefault(); vai(atual + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); vai(atual - 1); }
     });
-    marca();
-    window.addEventListener("load", marca);
-    document.addEventListener("takasu:vista", function () { trilho.scrollLeft = 0; atual = -1; marca(); });
+    // passar com o dedo
+    var x0 = null, y0 = null;
+    palco.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    palco.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) vai(atual + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    window.addEventListener("resize", monta);
+    window.addEventListener("load", monta);
+    document.addEventListener("takasu:vista", monta);
+    monta();
   });
 })();
