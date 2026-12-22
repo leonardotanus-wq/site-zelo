@@ -40,4 +40,42 @@ var WHATSAPP = "5511947338061";
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
+  // galeria em carrossel
+  document.querySelectorAll("[data-carrossel]").forEach(function (c) {
+    var trilho = c.querySelector(".trilho");
+    var slides = Array.prototype.slice.call(trilho.querySelectorAll(".slide"));
+    var legenda = c.querySelector(".legenda [data-legenda]"), conta = c.querySelector(".legenda [data-conta]");
+    var setas = c.querySelectorAll(".seta");
+    var atual = -1;
+    function centro(el) { return el.offsetLeft - trilho.offsetLeft + el.offsetWidth / 2; }
+    function marca() {
+      var meio = trilho.scrollLeft + trilho.clientWidth / 2, melhor = 0, dist = Infinity;
+      slides.forEach(function (s, i) { var d = Math.abs(centro(s) - meio); if (d < dist) { dist = d; melhor = i; } });
+      if (melhor === atual) return;
+      atual = melhor;
+      slides.forEach(function (s, i) {
+        s.classList.toggle("ativo", i === atual);
+        var v = s.querySelector("video"); if (v && i !== atual && !v.paused) v.pause();
+      });
+      if (legenda) legenda.textContent = slides[atual].getAttribute("data-legenda");
+      if (conta) conta.textContent = (atual + 1) + " de " + slides.length;
+      setas[0].disabled = atual === 0; setas[1].disabled = atual === slides.length - 1;
+    }
+    function vai(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      trilho.scrollTo({ left: centro(slides[i]) - trilho.clientWidth / 2, behavior: "smooth" });
+    }
+    var espera;
+    trilho.addEventListener("scroll", function () { clearTimeout(espera); espera = setTimeout(marca, 60); });
+    window.addEventListener("resize", marca);
+    setas.forEach(function (b) { b.addEventListener("click", function () { vai(atual + Number(b.getAttribute("data-dir"))); }); });
+    slides.forEach(function (s, i) { s.addEventListener("click", function () { if (i !== atual) vai(i); }); });
+    trilho.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); vai(atual + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); vai(atual - 1); }
+    });
+    marca();
+    window.addEventListener("load", marca);
+    document.addEventListener("takasu:vista", function () { trilho.scrollLeft = 0; atual = -1; marca(); });
+  });
 })();
