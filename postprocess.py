@@ -27,7 +27,7 @@ for r,_,fs in os.walk('public_html'):
         url=B if rel=='index.html' else (B+rel[:-len('index.html')] if rel.endswith('/index.html') else B+rel)
         mo=re.search(r'<!--og:(.*?)-->',s); ogimg=(mo.group(1) if mo and mo.group(1) else B+'assets/img/zsg-condominio.jpg')
         t=re.search(r'<title>(.*?)</title>',s).group(1); d=re.search(r'<meta name="description" content="(.*?)">',s).group(1)
-        extra=f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Zelo Equipamentos">\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n<meta property="og:url" content="{url}">\n<meta property="og:image" content="{ogimg}">\n'
+        extra=f'<meta name="p:domain_verify" content="04d4a8a92d98b9a2e1ccda8f90d16ed5"/>\n<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Zelo Equipamentos">\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n<meta property="og:url" content="{url}">\n<meta property="og:image" content="{ogimg}">\n'
         if rel in ('busca.html','404.html'): extra='<meta name="robots" content="noindex">\n'+extra
         assert s.count('<meta charset="utf-8">')==1 and s.count('<body>')==1
         s=s.replace('<meta charset="utf-8">\n','<meta charset="utf-8">\n'+GTM_H,1).replace('</head>',extra+'</head>',1).replace('<body>\n','<body>\n'+GTM_B,1)
