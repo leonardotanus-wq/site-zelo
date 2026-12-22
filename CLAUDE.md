@@ -44,3 +44,6 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - `filas/google.csv` e `filas/youtube.csv`: a ordem da fila e o registro do que já foi publicado. As rotinas agendadas atualizam a coluna `situacao` e fazem o commit.
 - Para acrescentar material: coloque o arquivo em `public_html/assets/fila/` (nome sem acentos nem espaços; vídeo em MP4) e acrescente uma linha no fim do CSV com `situacao` "na fila". Vídeo para o Google: até 30 segundos.
 - Não apague arquivos da fila depois de publicados.
+- Antes de acrescentar um arquivo à fila, rode `python3 filas/ja_existe.py <arquivo>`. Se responder "REPETIDO: ...", o mesmo conteúdo já está na fila ou no site com outro nome: não acrescente (registre como "repetido: <arquivo igual>").
+- Já estão na galeria do Google desde 21/12/2026, vindos de `site/assets/img/` e `site/assets/video/`, e não devem entrar na fila do Google como novos: brt-card.jpg, mkt-real.jpg, caso-vettore.jpg, mobi-hero.jpg, zsg-portaria.jpg, zsg-condominio.jpg, caso-einstein.jpg, mkt-vettore.mp4, mobi-clausura.mp4.
+- Ciclo: material novo sai primeiro; quando acaba, repete-se o publicado há mais tempo, que recebe a data nova e volta para o fim.
