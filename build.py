@@ -398,7 +398,7 @@ def build_home():
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "Zelo Equipamentos", "alternateName": "Zelo Protege",
            "legalName": "Zelo Equipamentos e Sistemas de Segurança Ltda.", "url": LIVE, "logo": LIVE + "assets/img/logo-zelo.png",
            "description": "Fabricante de portões e portas rápidas para garagens, indústrias e comércio, em Betim (MG).", "foundingDate": "2008",
-           "email": c["email"], "telephone": "+55 31 2127-3310", "sameAs": ["https://www.instagram.com/zeloprotege/", "https://www.facebook.com/zeloprotege/", "https://www.youtube.com/channel/UCgPidBJI4Xi-bcm_x4mQUHA", "https://www.google.com/maps?cid=16170224361792444167"], "hasMap": "https://www.google.com/maps?cid=16170224361792444167",
+           "email": c["email"], "telephone": "+55 31 2127-3310", "sameAs": ["https://www.instagram.com/zeloprotege/", "https://www.facebook.com/zeloprotege/", "https://www.youtube.com/channel/UCgPidBJI4Xi-bcm_x4mQUHA", "https://x.com/ZeloProtege", "https://www.threads.com/@zeloprotege", "https://www.linkedin.com/company/zelo-protege/", "https://www.google.com/maps?cid=16170224361792444167"], "hasMap": "https://www.google.com/maps?cid=16170224361792444167",
            "address": {"@type": "PostalAddress", "streetAddress": "Rua Toyota, 789, Jardim Piemonte Norte, Distrito Industrial",
                        "addressLocality": "Betim", "addressRegion": "MG", "postalCode": "32689-314", "addressCountry": "BR"},
            "contactPoint": [{"@type": "ContactPoint", "contactType": "sales", "telephone": "+55 31 97301-4947", "areaServed": "BR", "availableLanguage": "pt-BR"}]}
@@ -778,7 +778,7 @@ def build_contato():
     b += sec(f"""<div class="g2 top"><div><div class="kicker">Fale conosco</div><h2 class="h">Outros assuntos.</h2>
 <ul class="plain mt"><li><strong>Telefone</strong> · {c['tel']}</li><li><strong>WhatsApp</strong> · {c['wa']}</li><li><strong>Comercial</strong> · {c['com']}</li>
 <li><strong>E-mail</strong> · <a href="mailto:{c['email']}">{c['email']}</a> · <a href="mailto:{c['email2']}">{c['email2']}</a></li>
-<li><strong>Endereço</strong> · {c['rua']}, {c['bairro']}, {c['cidade']}</li><li><strong>Instagram</strong> · <a href="https://www.instagram.com/zeloprotege/">{c['ig']}</a></li></ul></div>
+<li><strong>Endereço</strong> · {c['rua']}, {c['bairro']}, {c['cidade']}</li><li><strong>Instagram</strong> · <a href="https://www.instagram.com/zeloprotege/">{c['ig']}</a></li><li><strong>Outras redes</strong> · <a href="https://www.youtube.com/channel/UCgPidBJI4Xi-bcm_x4mQUHA">YouTube</a>, <a href="https://www.facebook.com/zeloprotege/">Facebook</a>, <a href="https://x.com/ZeloProtege">X</a>, <a href="https://www.threads.com/@zeloprotege">Threads</a> e <a href="https://www.linkedin.com/company/zelo-protege/">LinkedIn</a></li></ul></div>
 <form class="form" data-wa="Mensagem pelo site Zelo">
 <div class="f"><label for="c-nome">Nome</label><input id="c-nome" type="text" required></div>
 <div class="f"><label for="c-email">E-mail</label><input id="c-email" type="email"></div>
