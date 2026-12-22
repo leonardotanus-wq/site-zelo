@@ -38,3 +38,9 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - Nunca apague nem renomeie páginas existentes (os endereços estão no Google).
 - Não mexa em `.htaccess`: ele fica só no servidor.
 - Imagens novas vão em `site/assets/img/`; fotos reais apenas, sem IA.
+
+## Fila de mídia das redes sociais
+- `public_html/assets/fila/`: fotos e vídeos reais aguardando publicação no perfil do Google e no YouTube. É a única pasta de `public_html/` que não é gerada: o `postprocess.py` a preserva. Fica pública em `https://zeloprotege.com/assets/fila/<arquivo>` (fora do Google pelo `robots.txt`), que é o endereço usado pelo Metricool.
+- `filas/google.csv` e `filas/youtube.csv`: a ordem da fila e o registro do que já foi publicado. As rotinas agendadas atualizam a coluna `situacao` e fazem o commit.
+- Para acrescentar material: coloque o arquivo em `public_html/assets/fila/` (nome sem acentos nem espaços; vídeo em MP4) e acrescente uma linha no fim do CSV com `situacao` "na fila". Vídeo para o Google: até 30 segundos.
+- Não apague arquivos da fila depois de publicados.

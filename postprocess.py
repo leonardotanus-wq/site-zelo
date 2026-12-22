@@ -2,7 +2,12 @@
 import os,re,shutil,datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B='https://zeloprotege.com/'
+# a fila de midia das redes (public_html/assets/fila) nao e gerada: guarda e devolve
+_fila='public_html/assets/fila'; _tmp='.fila_tmp'
+if os.path.isdir(_fila):
+    shutil.rmtree(_tmp,ignore_errors=True); shutil.move(_fila,_tmp)
 shutil.rmtree('public_html',ignore_errors=True); shutil.copytree('site','public_html')
+if os.path.isdir(_tmp): shutil.move(_tmp,_fila)
 GTM_H="""<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M7WF3MT');</script>
 <!-- End Google Tag Manager -->
@@ -26,5 +31,5 @@ for r,_,fs in os.walk('public_html'):
 order=lambda u:(u!=B, u.count('/'), u)
 today=datetime.date.today().isoformat()
 open('public_html/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in sorted(urls,key=order))+'</urlset>\n')
-open('public_html/robots.txt','w').write('User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /busca.html\n\nSitemap: https://zeloprotege.com/sitemap.xml\n')
+open('public_html/robots.txt','w').write('User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /busca.html\nDisallow: /assets/fila/\n\nSitemap: https://zeloprotege.com/sitemap.xml\n')
 print(len(urls),'urls')
