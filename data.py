@@ -113,7 +113,7 @@ PRODUCTS = [
                    ps=["O Zelo Smart Gate suporta grandes fluxos de veículos em garagens e estacionamentos de condomínios residenciais e comerciais, atuando de forma preventiva contra as invasões mais comuns em centros urbanos.",
                        "Estrutura em aço, autoportante e independente de qualquer outro sistema de portão existente. A tela pode ser de polímeros, reforçada com correias de alta resistência, ou de cabos de aço, e o sistema é totalmente automatizável: leitura facial, controle remoto ou sensores de presença."]),
         stats=dict(h="Rápido, leve e com fechamento total da passagem.", img="zsg-condominio.jpg", alt="Carro passando pelo Zelo Smart Gate na garagem de um condomínio",
-                   items=[("<1", "s", "Ciclo de abertura e fechamento"), ("3", "m/s", "Velocidade de operação da tela, até"), ("100", "%", "Fechamento total da passagem")],
+                   items=[("~1", "s", "Ciclo de abertura e fechamento"), ("3", "m/s", "Velocidade de operação da tela, até"), ("100", "%", "Fechamento total da passagem")],
                    note="Projetado para muitos acionamentos por dia, com eficiência superior à das cancelas e fechamento total da passagem. Equipamento desenvolvido e patenteado pela Zelo Equipamentos."),
         reasons=dict(h="Seis razões para escolher o Smart Gate.", items=[
             ("Aproximadamente 1 segundo", "Ciclo de abertura e fechamento em aproximadamente 1 segundo, conforme o tamanho do portão, a até 3 m/s. Projetado para muitos acionamentos por dia."),
@@ -270,7 +270,7 @@ PRODUCTS = [
                    ps=["O Zelo Mobi é um equipamento de controle de acesso desenvolvido para ambientes que exigem verificação individual rigorosa. Diferente de sistemas convencionais, que dependem de abertura lateral, foi projetado sob o conceito de abertura vertical e validação controlada.",
                        "Em clausura dupla, a primeira porta abre, a pessoa entra no espaço intermediário, o sistema valida (por câmera, biometria, documento ou interfone), verifica se não entrou mais ninguém e só então a segunda porta libera o acesso."]),
         stats=dict(h="Fluxo mantido, sem filas.", img="mobi-hero.jpg", alt="Zelo Mobi instalado em estação do BRT de Recife",
-                   items=[("<1", "s", "Abertura e fechamento por porta"), ("2", "portas", "Em sequência no sistema de clausura"), ("0", "cm", "De espaço lateral para abrir")],
+                   items=[("~1", "s", "Abertura e fechamento por porta"), ("2", "portas", "Em sequência no sistema de clausura"), ("0", "cm", "De espaço lateral para abrir")],
                    note="Arquitetura Smart Lock: em sistema duplo, o travamento inteligente impede a abertura simultânea das duas portas."),
         reasons=dict(h="Diferenciais técnicos e operacionais.", items=[
             ("Abertura vertical", "Não requer espaços laterais. Ideal para instalações com restrições dimensionais."),
