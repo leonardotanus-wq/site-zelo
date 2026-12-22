@@ -40,6 +40,30 @@ var WHATSAPP = "5511947338061";
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
+  // vídeos: tocar ou pausar clicando em qualquer parte da imagem, não só no botão
+  document.querySelectorAll("video").forEach(function (v) {
+    var caixa = document.createElement("div"); caixa.className = "video-caixa";
+    v.parentNode.insertBefore(caixa, v); caixa.appendChild(v);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "toca"; b.setAttribute("aria-label", "Reproduzir o vídeo");
+    caixa.appendChild(b);
+    function fora() { var s = v.closest(".slide"); return s && !s.classList.contains("ativo"); }
+    b.addEventListener("click", function (e) {
+      if (fora()) return;            // miniatura: o clique só traz o vídeo para o centro
+      e.stopPropagation();
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+    v.addEventListener("click", function (e) {
+      if (fora() || v.paused) return;
+      var r = v.getBoundingClientRect();
+      if (e.clientY > r.bottom - 56) return;   // deixa a barra de controles funcionar
+      e.preventDefault(); v.pause();
+    });
+    v.addEventListener("play", function () { b.hidden = true; });
+    v.addEventListener("pause", function () { b.hidden = false; });
+    v.addEventListener("ended", function () { b.hidden = false; });
+  });
+
   // galeria em carrossel: item do centro grande, os demais como miniaturas clicáveis
   document.querySelectorAll("[data-carrossel]").forEach(function (c) {
     var palco = c.querySelector(".palco"), trilho = c.querySelector(".trilho");
