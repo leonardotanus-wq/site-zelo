@@ -511,3 +511,46 @@ DIFERENCIAIS = [
 _ORDEM = ["smart-gate", "portas-rapidas-industriais", "porta-brt", "zelo-mobi", "zelo-marketing", "smart-fold",
           "zelo-ultra", "zelo-combate", "porta-de-enrolar", "projetos-especiais"]
 PRODUCTS.sort(key=lambda p: _ORDEM.index(p["slug"]))
+
+
+# Perguntas na forma em que o comprador pergunta (entram antes das demais em cada produto).
+_FAQ_COMPRADOR = {
+    "smart-gate": [
+        ("O que é o Zelo Smart Gate e quem fabrica?", "É um portão rápido para garagens e estacionamentos, com ciclo de abertura e fechamento em aproximadamente 1 segundo. É desenvolvido e fabricado pela Zelo Equipamentos, em Betim, Minas Gerais."),
+        ("Portão rápido de garagem vale a pena para condomínio?", "Vale quando a garagem tem muito movimento ou quando o portão de aço fica aberto tempo demais a cada passagem. O Zelo Smart Gate fecha o vão inteiro em aproximadamente 1 segundo e foi projetado para muitos acionamentos por dia."),
+        ("Qual a diferença entre o Zelo Smart Gate e uma cancela?", "A cancela organiza o fluxo, mas não fecha a passagem. A tela do Zelo Smart Gate fecha o vão inteiro, com eficiência superior à das cancelas."),
+        ("O Zelo Smart Gate é um portão antiarrastão?", "É o equipamento que muita gente procura com esse nome: um portão rápido que reduz ao mínimo o tempo em que a garagem fica aberta, com fechamento total da passagem."),
+    ],
+    "portas-rapidas-industriais": [
+        ("Quais são os fabricantes de porta rápida industrial no Brasil?", "A Zelo Equipamentos é fabricante brasileira de portas rápidas industriais, com fábrica em Betim, Minas Gerais. As portas são projetadas para operação severa 24/7 e chegam a 4,0 m/s."),
+        ("Qual porta rápida usar em doca de centro de distribuição?", "Em docas, a porta precisa funcionar com poeira, sol, chuva e vento, o dia inteiro. As Portas Rápidas Industriais Zelo foram projetadas para isso: a tela encarta (dobra) em vez de enrolar e é movida por correias sincronizadas, sem depender da gravidade."),
+        ("Qual a velocidade de uma porta rápida industrial Zelo?", "Até 4,0 m/s, tanto para abrir quanto para fechar."),
+        ("A porta rápida industrial Zelo atende à NR-12?", "Sim. O sistema foi projetado em total conformidade com a NR-12."),
+        ("Quem faz a manutenção da porta rápida?", "A própria equipe de manutenção da fábrica é capaz de instalar e manter o equipamento. A Zelo oferece treinamento técnico. O intervalo entre manutenções é de 30.000 ciclos."),
+        ("Qual o tamanho máximo de uma porta rápida industrial?", "A Zelo não trabalha com limite de dimensões: projeta o equipamento para o vão que a logística demandar."),
+    ],
+    "porta-brt": [
+        ("Quem fabrica portas de plataforma para estações de BRT no Brasil?", "A Zelo Equipamentos fabrica a Porta Rápida BRT: portas deslizantes multiangulares para plataformas de transporte público, desenvolvidas com a experiência adquirida nos BRTs de Recife e Belo Horizonte."),
+        ("Para que serve a porta de plataforma em uma estação de BRT?", "Para fechar a plataforma quando não há ônibus parado. Ela impede quedas de passageiros na pista, controla a evasão de tarifas e resiste ao vandalismo."),
+        ("Dá para instalar a Porta Rápida BRT em estações já construídas?", "Sim. Ela foi projetada para instalação em estações já construídas, sem necessidade de grandes reformas estruturais."),
+        ("Como a porta sabe que o ônibus chegou?", "Sensores ópticos e infravermelhos bidirecionais abrem a porta na chegada e fecham na saída dos ônibus, com sinalização visual (semáforo) e sonora."),
+    ],
+    "zelo-mobi": [
+        ("Como controlar o acesso de pedestres com clausura?", "Com duas portas em sequência. A primeira porta abre, a pessoa entra no espaço intermediário, o sistema valida (por câmera, biometria, documento ou interfone), verifica se não entrou mais ninguém e só então a segunda porta libera o acesso. O Zelo Mobi faz isso com portas de abertura vertical."),
+        ("O que é o Zelo Mobi?", "É uma porta vertical para pedestres com validação individual, fabricada pela Zelo Equipamentos. Funciona como porta única ou em clausura dupla, com aproximadamente 1 segundo por porta."),
+        ("O Zelo Mobi funciona com reconhecimento facial?", "Sim. Ele se integra a câmeras, biometria, leitores de documentos, reconhecimento facial, interfones, cartões de acesso ou sensores de presença, com validação local ou remota."),
+        ("Quanto espaço lateral o Zelo Mobi ocupa?", "Nenhum. As portas sobem e descem, sem ocupar espaço lateral."),
+    ],
+    "zelo-marketing": [
+        ("O que substitui a cancela de estacionamento?", "O Zelo Marketing é instalado no lugar da cancela ou em paralelo a ela, e abre e fecha na mesma velocidade das cancelas comuns. Para fechamento total da passagem, o Zelo Smart Gate é usado como uma cancela fechada."),
+        ("Como ganhar receita com publicidade na entrada do estacionamento?", "O Zelo Marketing projeta imagens e vídeos na tela do equipamento antes que ele se abra, em frente ao motorista, na entrada e na saída. O conteúdo é atualizado remotamente e o espaço pode ser vendido a anunciantes."),
+    ],
+    "smart-fold": [
+        ("Qual portão usar em garagem estreita ou com teto baixo?", "O Zelo Smart Fold, portão rápido bipartido com abertura central. É indicado para prédios e garagens com pouco recuo lateral ou teto baixo."),
+        ("Quanto espaço lateral o Zelo Smart Fold ocupa?", "Um portão de 4 metros de largura ocupa aproximadamente 30 cm em cada lateral quando totalmente aberto."),
+        ("O que é um portão bipartido?", "É um portão dividido em duas partes que se movem ao mesmo tempo, do centro para as laterais. Cada folha percorre metade da distância, e o vão é liberado mais depressa."),
+    ],
+}
+for _p in PRODUCTS:
+    if _p["slug"] in _FAQ_COMPRADOR:
+        _p["faq"] = _FAQ_COMPRADOR[_p["slug"]] + list(_p.get("faq") or [])
