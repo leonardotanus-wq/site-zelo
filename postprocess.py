@@ -3,11 +3,15 @@ import os,re,shutil,datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B='https://zeloprotege.com/'
 # a fila de midia das redes (public_html/assets/fila) nao e gerada: guarda e devolve
-_fila='public_html/assets/fila'; _tmp='.fila_tmp'
-if os.path.isdir(_fila):
-    shutil.rmtree(_tmp,ignore_errors=True); shutil.move(_fila,_tmp)
+# as previas dos sites das revendas (public_html/previas) tambem nao sao geradas: sao guardadas do mesmo jeito,
+# ficam fora do sitemap e nao recebem Tag Manager nem canonical (cada previa leva a sua propria meta noindex)
+_guardar=[('public_html/assets/fila','.fila_tmp'),('public_html/previas','.previas_tmp')]
+for _d,_tmp in _guardar:
+    if os.path.isdir(_d):
+        shutil.rmtree(_tmp,ignore_errors=True); shutil.move(_d,_tmp)
 shutil.rmtree('public_html',ignore_errors=True); shutil.copytree('site','public_html')
-if os.path.isdir(_tmp): shutil.move(_tmp,_fila)
+for _d,_tmp in _guardar:
+    if os.path.isdir(_tmp): shutil.move(_tmp,_d)
 GTM_H="""<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M7WF3MT');</script>
 <!-- End Google Tag Manager -->
@@ -18,6 +22,7 @@ for r,_,fs in os.walk('public_html'):
     for f in fs:
         if not f.endswith('.html'): continue
         p=os.path.join(r,f); rel=os.path.relpath(p,'public_html').replace(os.sep,'/')
+        if rel.startswith('previas/'): continue
         s=open(p,encoding='utf-8').read()
         url=B if rel=='index.html' else (B+rel[:-len('index.html')] if rel.endswith('/index.html') else B+rel)
         mo=re.search(r'<!--og:(.*?)-->',s); ogimg=(mo.group(1) if mo and mo.group(1) else B+'assets/img/zsg-condominio.jpg')

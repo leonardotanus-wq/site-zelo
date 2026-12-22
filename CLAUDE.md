@@ -47,3 +47,8 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - Antes de acrescentar um arquivo à fila, rode `python3 filas/ja_existe.py <arquivo>`. Se responder "REPETIDO: public_html/assets/fila/...", o mesmo conteúdo já está na fila com outro nome: não acrescente (registre como "repetido: <arquivo igual>"). Se responder "REPETIDO: site/assets/...", a foto já é usada nas páginas do site: ela pode entrar na fila do Google uma vez, se for foto real e não estiver na lista abaixo.
 - Já estão na galeria do Google desde 21/12/2026, vindos de `site/assets/img/` e `site/assets/video/`, e não devem entrar na fila do Google como novos: brt-card.jpg, mkt-real.jpg, caso-vettore.jpg, mobi-hero.jpg, zsg-portaria.jpg, zsg-condominio.jpg, caso-einstein.jpg, mkt-vettore.mp4, mobi-clausura.mp4.
 - Ciclo: material novo sai primeiro; quando acaba, repete-se o publicado há mais tempo, que recebe a data nova e volta para o fim.
+
+## Prévias dos sites das revendas
+- `public_html/previas/<revenda>/`: prévia do site novo de uma revenda, para ela aprovar. Fica em `https://zeloprotege.com/previas/<revenda>/`. Como a fila, não é gerada: o `postprocess.py` preserva a pasta, não acrescenta Tag Manager nem canonical e deixa fora do `sitemap.xml`.
+- Cada prévia é um `index.html` único (as páginas trocam pelo menu) com a sua pasta `assets/`, a faixa "Prévia para aprovação" no topo e `<meta name="robots" content="noindex, nofollow">`. Nunca tire essa meta: a prévia não pode aparecer no Google.
+- Depois que a revenda aprovar e publicar o site dela, apague a pasta da prévia.
