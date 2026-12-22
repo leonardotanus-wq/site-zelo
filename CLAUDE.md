@@ -52,3 +52,4 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - `public_html/previas/<revenda>/`: prévia do site novo de uma revenda, para ela aprovar. Fica em `https://zeloprotege.com/previas/<revenda>/`. Como a fila, não é gerada: o `postprocess.py` preserva a pasta, não acrescenta Tag Manager nem canonical e deixa fora do `sitemap.xml`.
 - Cada prévia é um `index.html` único (as páginas trocam pelo menu) com a sua pasta `assets/`, a faixa "Prévia para aprovação" no topo e `<meta name="robots" content="noindex, nofollow">`. Nunca tire essa meta: a prévia não pode aparecer no Google.
 - Depois que a revenda aprovar e publicar o site dela, apague a pasta da prévia.
+- As revendas são empresas independentes da Zelo: a Zelo não aparece no rodapé nem em elementos que se repetem em todas as páginas do site da revenda, só nas partes que tratam do Zelo Smart Gate.
