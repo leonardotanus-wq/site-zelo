@@ -190,7 +190,7 @@ PRODUCTS = [
     ),
     dict(
         slug="portas-rapidas-industriais", name="Portas Rápidas Industriais", tipo="Portas rápidas · Sistema Smart Gate", segs=["industria"],
-        h1="Porta rápida industrial para docas e galpões, até 4 m/s.", media=dict(video=("dsm-instalacao.mp4", "dsm-instalacao-poster.jpg", "Vídeo: instalação de porta rápida Zelo na dsm-firmenich, no Porto do Pecém"), imgs=[("ind-hero.jpg", "Portas rápidas Zelo em operação na dsm-firmenich, no Porto do Pecém", "")]), hero="ind-hero.jpg", card="ind-dsm1.jpg",
+        h1="Porta rápida industrial para docas e galpões, até 4 m/s.", media=dict(video=("dsm-instalacao.mp4", "dsm-instalacao-poster.jpg", "Vídeo: instalação de porta rápida Zelo na dsm-firmenich, no Porto do Pecém"), video2=("ind-porta-pvc.mp4", "ind-porta-pvc-poster.jpg", "Vídeo: porta rápida Zelo com fechamento em lona PVC abrindo e fechando"), imgs=[("ind-hero.jpg", "Portas rápidas Zelo em operação na dsm-firmenich, no Porto do Pecém", "")]), hero="ind-hero.jpg", card="ind-dsm1.jpg",
         lead="Para docas, galpões e áreas de produção em operação severa 24/7. Robustez, mecânica pura e conformidade com a NR-12.",
         desc="Portas rápidas industriais para operação severa 24/7, com até 4,0 m/s, mais de 1.000.000 de ciclos e conformidade com a NR-12.",
         keys="porta rápida industrial câmara fria frigorífico docas galpão armazém logística NR-12 controle térmico pragas poeira contaminação fábrica lona PVC",
@@ -222,7 +222,6 @@ PRODUCTS = [
               ("Fechamento", [("Padrão", "qualquer material flexível"), ("Opções", "lona PVC · tela poliéster · cabos de aço"), ("Sob projeto", "rígido-flexível")])],
         band=("Customização de engenharia", "Projetamos para o vão que a sua logística demandar."),
         gallery=[("ind-hero.jpg", "Portas rápidas Zelo com fechamento em tela em área industrial", "dsm-firmenich · Porto do Pecém/CE: 11 portas, com fechamento em tela por causa dos ventos fortes da região")],
-        gallery_videos=[("ind-porta-pvc.mp4", "ind-porta-pvc-poster.jpg", "Vídeo: porta rápida Zelo com fechamento em lona PVC abrindo e fechando", "Vídeo · porta rápida com fechamento em lona PVC, em passagem de pedestres dentro da fábrica")],
         related=["projetos-especiais", "zelo-mobi", "porta-brt"],
     ),
     dict(

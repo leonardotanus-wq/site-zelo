@@ -162,9 +162,11 @@ def case_card(R, c):
 def media_block(R, m):
     """Vídeo em destaque com imagens ao lado. O vídeo abre ampliado ao clicar (site.js)."""
     f, po, cap = m["video"]
-    return ('<div class="media' + (" one" if len(m["imgs"]) == 1 else "") + '">'
-            f'<button class="vbtn" type="button" data-video="{R}assets/video/{f}" aria-label="{e(cap.replace("Vídeo: ", "Assistir ao vídeo: "))}">'
-            f'<img src="{R}assets/img/{po}" alt=""><span class="play" aria-hidden="true"></span></button>' +
+    vb = lambda f, po, cap: (f'<button class="vbtn" type="button" data-video="{R}assets/video/{f}" aria-label="{e(cap.replace("Vídeo: ", "Assistir ao vídeo: "))}">'
+                             f'<img src="{R}assets/img/{po}" alt=""><span class="play" aria-hidden="true"></span></button>')
+    if m.get("video2"):
+        return '<div class="media two">' + vb(f, po, cap) + vb(*m["video2"]) + "</div>"
+    return ('<div class="media' + (" one" if len(m["imgs"]) == 1 else "") + '">' + vb(f, po, cap) +
             "".join(f'<img src="{R}assets/img/{im}" alt="{e(al)}"{" class=\"fit\"" if cls else ""}>' for im, al, cls in m["imgs"]) + "</div>")
 
 
