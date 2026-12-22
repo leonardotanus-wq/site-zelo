@@ -316,7 +316,9 @@ def product_page(p):
     if p.get("gallery") or p.get("videos"):
         inner = '<div class="kicker">Galeria</div><h2 class="h">Em operação.</h2>'
         if p.get("gallery"):
-            inner += '<div class="gal mt">' + "".join(f'<figure><img src="{R}assets/img/{im}" alt="{e(al)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>' for im, al, cap in p["gallery"]) + "</div>"
+            inner += '<div class="gal mt">' + "".join(f'<figure><img src="{R}assets/img/{im}" alt="{e(al)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>' for im, al, cap in p["gallery"]) + "".join(
+                f'<figure><button class="vbtn" type="button" data-video="{R}assets/video/{vf}" aria-label="{e(al.replace("Vídeo: ", "Assistir ao vídeo: "))}"><img src="{R}assets/img/{po}" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>{e(cap)}</figcaption></figure>'
+                for vf, po, al, cap in p.get("gallery_videos", [])) + "</div>"
         if p.get("videos"):
             inner += '<div class="vids mt">' + "".join(
                 f'<a class="vid" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/{v}/hqdefault.jpg" alt="" loading="lazy"><span>{e(t)} · YouTube</span></a>' for v, t in p["videos"]) + "</div>"

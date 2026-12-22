@@ -207,7 +207,7 @@ PRODUCTS = [
             ("Arquitetura Smart Fold", "Correias sincronizadas nas colunas fazem a tela subir e descer independente da gravidade ou do ângulo de instalação. A tela encarta (dobra) em vez de enrolar."),
             ("Motorização industrial", "Motores WEG 4 polos com freio eletromagnético: torque constante, dissipação de calor superior e frenagem imediata em todos os acionamentos."),
             ("Materiais nobres", "Componentes estruturais em alumínio e inox, com imunidade total à oxidação. Pintura técnica conforme o ambiente: maresia, agentes químicos ou operação submersa.")]),
-        parts=dict(h="Simples, robusto e inteligente.", img="ind-mecanismo.jpg", alt="Detalhe 3D do motor, polia e eixo superior da porta rápida", items=[
+        parts=dict(h="Simples, robusto e inteligente.", img="ind-anatomia.jpg", alt="Porta rápida industrial Zelo completa, com oito componentes numerados", items=[
             ("Motofreio WEG", "Ou motorredutor, conforme o projeto"), ("Polia motriz", "Transmissão por correia ou corrente"), ("Eixo superior", "Com mancais e chaves fim de curso"),
             ("Correia sincronizadora", "Sobe e desce a tela sem depender da gravidade"), ("Coluna em aço", "Dimensão padrão 65 × 135 mm"), ("Trilho em alumínio", "Guia da tela"),
             ("Sapata", "Fixação por chumbadores"), ("Fechamento", "Lona PVC, tela poliéster, cabos de aço ou outros")]),
@@ -222,6 +222,7 @@ PRODUCTS = [
               ("Fechamento", [("Padrão", "qualquer material flexível"), ("Opções", "lona PVC · tela poliéster · cabos de aço"), ("Sob projeto", "rígido-flexível")])],
         band=("Customização de engenharia", "Projetamos para o vão que a sua logística demandar."),
         gallery=[("ind-hero.jpg", "Portas rápidas Zelo com fechamento em tela em área industrial", "dsm-firmenich · Porto do Pecém/CE: 11 portas, com fechamento em tela por causa dos ventos fortes da região")],
+        gallery_videos=[("ind-porta-pvc.mp4", "ind-porta-pvc-poster.jpg", "Vídeo: porta rápida Zelo com fechamento em lona PVC abrindo e fechando", "Vídeo · porta rápida com fechamento em lona PVC, em passagem de pedestres dentro da fábrica")],
         related=["projetos-especiais", "zelo-mobi", "porta-brt"],
     ),
     dict(
