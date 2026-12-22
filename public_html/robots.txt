@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /busca.html
+
+Sitemap: https://zeloprotege.com/sitemap.xml

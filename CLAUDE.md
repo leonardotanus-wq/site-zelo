@@ -1,0 +1,40 @@
+# Site da Zelo Equipamentos (zeloprotege.com)
+
+Site estático gerado por Python. Este repositório é a fonte do site: o servidor (HostGator) puxa o ramo `main`
+a cada 30 minutos e copia `public_html/` para o site. **O que chega ao `main` vai ao ar.**
+
+## Estrutura
+- `build.py` + `data.py` + `data_extra.py`: geram as páginas em `site/`.
+- `site/assets/`: CSS, JS, imagens e vídeos (fonte e saída ao mesmo tempo).
+- `postprocess.py`: copia `site/` para `public_html/` e acrescenta Tag Manager, canonical, Open Graph, `sitemap.xml` e `robots.txt`.
+- `public_html/`: o que é publicado. Não edite à mão; é gerado.
+- `data_posts.json`: os 23 artigos antigos (vindos do WordPress).
+- `artigos_novos.json`: artigos novos do blog (lista). `reescritas.json`: novas versões de artigos antigos.
+- `publicar.py`: confere os textos, monta tudo e valida. Use sempre este comando.
+- `build_investidor.py` e `build_distribuidor.py`: geram `extras/investidor` e `extras/distribuidor` (subdomínios; NÃO são publicados por este repositório).
+
+## Publicar um artigo novo
+1. Acrescente um item em `artigos_novos.json`:
+   `{"data": "dd/mm/aaaa", "cat": "ind|cond|com|trans", "titulo": "...", "titulo_curto": "até 58 caracteres", "slug": "sem-acentos", "descricao": "até 155 caracteres", "html": "<p>...</p><h2>...</h2>..."}`
+   O `html` é só o corpo: parágrafos, `h2`/`h3`, listas, tabelas e links. Sem `h1`, sem `div`, sem estilos. Links internos com endereço completo (`https://zeloprotege.com/produtos/smart-gate.html`).
+2. Rode `python3 publicar.py`. Se ele disser "NAO PUBLICAR", corrija ou não publique.
+3. Confira a página gerada em `public_html/<slug>/index.html`.
+4. `git add -A && git commit -m "Blog: <título>" && git push origin main`.
+5. Em até 30 minutos a página está em `https://zeloprotege.com/<slug>/`.
+
+## Reescrever um artigo antigo
+Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto", "descricao", "html", "modificado": "aaaa-mm-dd"}`. O endereço não muda. Depois, passos 2 a 5.
+
+## Regras de texto da Zelo (valem para tudo que vai ao ar)
+- A Zelo é fabricante ("montadora" só quando o assunto é capacidade de produção). Nome: Zelo Equipamentos. Instagram: @zeloprotege.
+- Zelo Smart Gate: abre e fecha em "aproximadamente 1 segundo". Nunca "menos de 1 segundo".
+- Sem percentuais de ganho, sem preço, sem números que não estejam no site. Números atuais: mais de 400 centros de serviços e revendas, presença em todos os estados (26 estados e o Distrito Federal), mais de 5 milhões de usuários, fundada em 2008, fabricando desde 2014.
+- Nunca a expressão "quem confia". Clientes citados pelo nome e pelo segmento, só os que estão no site.
+- Smart Fold: "tecnologia exclusiva Zelo" (sem patente). Tela do Zelo Combate: de aço trançada, fechada.
+- Tom técnico e confiável, junto com sofisticado e inspiracional. Sem emojis.
+- Nada com a marcação [CONFIRMAR] vai ao ar.
+
+## Cuidados
+- Nunca apague nem renomeie páginas existentes (os endereços estão no Google).
+- Não mexa em `.htaccess`: ele fica só no servidor.
+- Imagens novas vão em `site/assets/img/`; fotos reais apenas, sem IA.
