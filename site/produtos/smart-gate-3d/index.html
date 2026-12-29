@@ -37,7 +37,7 @@
   .embed .head, .embed #btnAR { display:none; }
   .embed .bar { bottom:14px; }
   @media (max-width:640px){ .embed #btnReset, .embed #btnSpin { display:none; } }
-  #load { position:fixed; inset:0; display:grid; place-items:center; font-size:13px; color:var(--muted); background:#c9cbce; transition:opacity .5s; }
+  #load { position:fixed; inset:0; display:grid; place-items:center; padding:24px; text-align:center; font-size:13px; color:var(--muted); background:#c9cbce; transition:opacity .5s; }
   #load.done { opacity:0; pointer-events:none; }
   @media (max-width:640px){ .note{display:none} .head{left:18px;top:16px} .head h1{font-size:18px} .bar{bottom:16px} .bar button{padding:10px 13px;font-size:12.5px} }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -80,6 +80,11 @@
 
 <div id="load">Carregando modelo 3D</div>
 
+<script>
+/* aparelho sem suporte a 3D: avisa em vez de ficar carregando */
+(function(){var c=document.createElement('canvas'),ok=false;try{ok=!!c.getContext('webgl2')}catch(e){}
+if(!ok)document.getElementById('load').textContent='Este navegador não consegue mostrar o modelo 3D. Abra a página em outro navegador ou no celular.';})();
+</script>
 <script type="importmap">
 { "imports": {
   "three": "./assets/three/build/three.module.min.js",
