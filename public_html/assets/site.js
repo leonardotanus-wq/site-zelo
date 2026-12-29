@@ -176,3 +176,19 @@
   var pre = new URLSearchParams(location.search).get('produto'), sel = document.getElementById('o-produto');
   if (pre && sel) Array.prototype.forEach.call(sel.options, function (o) { if (o.value === pre) sel.value = pre; });
 })();
+
+/* modelo 3D: no computador carrega ao chegar perto; no celular, só com o toque */
+document.querySelectorAll('.m3d').forEach(function(box){
+  function abrir(){
+    if(box.querySelector('iframe'))return;
+    var f=document.createElement('iframe');
+    f.src=box.getAttribute('data-src');f.title='Modelo 3D do equipamento';
+    box.textContent='';box.appendChild(f);
+  }
+  box.querySelector('.m3d-start').addEventListener('click',abrir);
+  var leve=navigator.connection&&navigator.connection.saveData;
+  if(window.IntersectionObserver&&window.matchMedia('(min-width:901px) and (pointer:fine)').matches&&!leve){
+    var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();abrir();}},{rootMargin:'200px'});
+    o.observe(box);
+  }
+});

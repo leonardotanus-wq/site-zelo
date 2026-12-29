@@ -30,7 +30,9 @@ for r,_,fs in os.walk('public_html'):
         extra=f'<meta name="p:domain_verify" content="04d4a8a92d98b9a2e1ccda8f90d16ed5"/>\n<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Zelo Equipamentos">\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n<meta property="og:url" content="{url}">\n<meta property="og:image" content="{ogimg}">\n'
         if rel in ('busca.html','404.html'): extra='<meta name="robots" content="noindex">\n'+extra
         assert s.count('<meta charset="utf-8">')==1 and s.count('<body>')==1
-        s=s.replace('<meta charset="utf-8">\n','<meta charset="utf-8">\n'+GTM_H,1).replace('</head>',extra+'</head>',1).replace('<body>\n','<body>\n'+GTM_B,1)
+        s=s.replace('</head>',extra+'</head>',1)
+        if not rel.endswith('-3d/index.html'):  # o modelo 3D tambem abre dentro da pagina do produto: sem Tag Manager, para nao contar a visita em dobro
+            s=s.replace('<meta charset="utf-8">\n','<meta charset="utf-8">\n'+GTM_H,1).replace('<body>\n','<body>\n'+GTM_B,1)
         open(p,'w',encoding='utf-8').write(s)
         if rel not in ('busca.html','404.html'): urls.append(url)
 order=lambda u:(u!=B, u.count('/'), u)

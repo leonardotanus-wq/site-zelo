@@ -102,6 +102,11 @@ CORES12 = [("Preto", "#0A0A0D"), ("Branco", "#F4F4F4"), ("Cinza", "#7D7F7D"), ("
 PRODUCTS = [
     dict(
         slug="smart-gate", name="Zelo Smart Gate", tipo="Portão rápido", segs=["condominios", "comercio"],
+        m3d=dict(h="Veja o equipamento por todos os lados, peça a peça.",
+                 p="Gire o modelo, abra e feche o portão, escolha o lado do motor e separe os componentes para ver como ele é construído.",
+                 img="smart-gate-3d.jpg", alt="Modelo 3D do Zelo Smart Gate com a caixa do motor à direita", qr="qr-smart-gate-3d.svg",
+                 ra_h="Projete o Smart Gate no local da instalação",
+                 ra_p="Abra no celular e toque em Ver no meu espaço. A câmera mostra o portão em tamanho real, em realidade aumentada, nos aparelhos compatíveis."),
         h1="Portão de garagem que abre e fecha em aproximadamente 1 segundo.", hero="zsg-hero.jpg", card="zsg-condominio.jpg",
         media=dict(video=("zsg-yachthouse.mp4", "zsg-yachthouse-poster.jpg", "Vídeo: Zelo Smart Gate em operação na garagem do Yachthouse, em Balneário Camboriú"), imgs=[("zsg-portaria.jpg", "Zelo Smart Gate instalado na entrada de veículos", "")]),
         flow=["Portão de aço abre", "Zelo Smart Gate abre", "O carro passa", "Zelo Smart Gate fecha em ~1 s", "Portão de aço fecha"],

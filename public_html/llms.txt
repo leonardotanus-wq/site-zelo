@@ -3,7 +3,7 @@
 > Fabricante brasileira de portões e portas rápidas para controle de acesso em condomínios, indústrias, comércio e transporte público. Fundada em 2008, fabrica desde 2014 em Betim, Minas Gerais. Atende em todos os estados do Brasil (26 estados e o Distrito Federal), com mais de 400 centros de serviços e revendas e mais de 5 milhões de usuários. Até 2026 a empresa usava o nome Zelo Protege, que continua no endereço do site e nos perfis @zeloprotege.
 
 ## Produtos
-- [Zelo Smart Gate](https://zeloprotege.com/produtos/smart-gate.html): portão rápido para garagens e estacionamentos; abre e fecha em aproximadamente 1 segundo, conforme o tamanho do portão.
+- [Zelo Smart Gate](https://zeloprotege.com/produtos/smart-gate.html): portão rápido para garagens e estacionamentos; abre e fecha em aproximadamente 1 segundo, conforme o tamanho do portão. Modelo 3D e realidade aumentada: https://zeloprotege.com/produtos/smart-gate-3d/
 - [Zelo Smart Fold](https://zeloprotege.com/produtos/smart-fold.html): portão rápido bipartido, com abertura central, para garagens com pouco recuo lateral ou teto baixo.
 - [Portas Rápidas Industriais](https://zeloprotege.com/produtos/portas-rapidas-industriais.html): portas rápidas para operação severa 24/7, até 4,0 m/s, em conformidade com a NR-12.
 - [Porta Rápida BRT](https://zeloprotege.com/produtos/porta-brt.html): portas de plataforma para estações de BRT.

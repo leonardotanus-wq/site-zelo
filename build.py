@@ -254,6 +254,15 @@ def product_page(p):
              '<div class="stats mt">' + "".join(f'<div class="stat"><b>{e(a)}{f" <span>{e(u)}</span>" if u else ""}</b><i>{e(l)}</i></div>' for a, u, l in s["items"]) +
              f'</div><p class="note">{e(s["note"])}</p>', "dark", "visao-geral")
 
+    # 2b. modelo 3D (produtos com a pasta produtos/<slug>-3d/)
+    if p.get("m3d"):
+        m = p["m3d"]
+        src = f'{p["slug"]}-3d/'
+        b += sec(f'<div class="kicker">Modelo 3D</div><h2 class="h">{e(m["h"])}</h2><p class="sub">{e(m["p"])}</p>'
+                 f'<div class="m3d mt" data-src="{src}?embed"><button type="button" class="m3d-start"><img src="{R}assets/img/{m["img"]}" alt="{e(m["alt"])}" loading="lazy"><span class="btn">Abrir modelo 3D</span></button></div>'
+                 f'<div class="m3d-ra"><img src="{R}assets/img/{m["qr"]}" width="132" height="132" alt="QR code para abrir o modelo 3D no celular" loading="lazy">'
+                 f'<div><h3>{e(m["ra_h"])}</h3><p>{e(m["ra_p"])}</p><a class="btn" href="{src}">Ver no meu espaço</a></div></div>', "soft", "modelo-3d")
+
     # 3. destaques
     r = p["reasons"]
     b += sec(f'<div class="kicker">Destaques</div><h2 class="h">{e(r["h"])}</h2><div class="reasons mt">' +
