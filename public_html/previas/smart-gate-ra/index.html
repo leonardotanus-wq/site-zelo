@@ -46,18 +46,20 @@
 <div class="bar" role="group" aria-label="Controles do modelo">
   <button id="btnOpen" aria-pressed="false">Abrir portão</button>
   <button id="btnInside" aria-pressed="false">Ver componentes internos</button>
+  <button id="btnSide" title="Lado visto de frente para a caixa do motor">Motor: direito</button>
   <button id="btnSpin" aria-pressed="true">Giro automático</button>
   <button id="btnReset">Recentrar</button>
   <button id="btnAR" class="primary">Ver no meu espaço</button>
 </div>
 
 <div id="msg" role="status" hidden></div>
-<a id="iosAR" rel="ar" href="assets/smart-gate.usdz" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
+<a id="iosAR" rel="ar" href="assets/smart-gate.usdz?v=2" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
 
 <div id="arui" hidden>
   <p id="arhint">Aponte a câmera para o piso e mova o celular devagar. Quando a marca aparecer, toque na tela para posicionar o portão em tamanho real.</p>
   <div class="arbar">
     <button id="arOpen" class="primary" hidden>Abrir portão</button>
+    <button id="arSide" hidden>Motor: direito</button>
     <button id="arL" aria-label="Girar para a esquerda" hidden>&#8634;</button>
     <button id="arR" aria-label="Girar para a direita" hidden>&#8635;</button>
     <button id="arMove" hidden>Reposicionar</button>
@@ -180,7 +182,8 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const ys0 = [...LEVELS, Y_TOP], N = LEVELS.length;
 const SW = SCREEN.x1 - SCREEN.x0, SX = (SCREEN.x0 + SCREEN.x1) / 2;
 const gate = new THREE.Group(); scene.add(gate);     // tudo o que é posicionado na realidade aumentada
-const screen = new THREE.Group(); gate.add(screen);
+const body = new THREE.Group(); gate.add(body);        // espelhado quando o motor fica do lado esquerdo
+const screen = new THREE.Group(); body.add(screen);
 const panels = [];
 for (let i = 0; i < N; i++) {
   const L = ys0[i + 1] - ys0[i];
@@ -207,7 +210,7 @@ layoutScreen(0);
 
 /* ---------- modelo do projeto (convertido do DWG) ---------- */
 const covers = [];
-new GLTFLoader().load('assets/model.glb', (gltf) => {
+new GLTFLoader().load('assets/model.glb?v=2', (gltf) => {
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const [mat, grp] = o.name.split('__');
@@ -217,7 +220,7 @@ new GLTFLoader().load('assets/model.glb', (gltf) => {
     const lv = /^lvl(\d)/.exec(grp || '');
     if (lv) levelGroups[+lv[1]].push(o);
   });
-  gate.add(gltf.scene);
+  body.add(gltf.scene);
   layoutScreen(state.open);
   for (const c of covers) c.visible = btnInside.getAttribute('aria-pressed') !== 'true';
   document.getElementById('load').classList.add('done');
@@ -238,6 +241,15 @@ btnInside.onclick = () => {
   btnInside.setAttribute('aria-pressed', String(on));
   for (const c of covers) c.visible = !on;
 };
+function toggleSide() {                         // a caixa esquerda do projeto é a direita espelhada
+  body.scale.x *= -1;
+  const label = body.scale.x < 0 ? 'Motor: esquerdo' : 'Motor: direito';
+  btnSide.textContent = label;
+  $('arSide').textContent = label;
+  $('iosAR').href = body.scale.x < 0 ? 'assets/smart-gate-esquerda.usdz?v=2' : 'assets/smart-gate.usdz?v=2';
+}
+const btnSide = document.getElementById('btnSide');
+btnSide.onclick = toggleSide;
 function setSpin(on) { controls.autoRotate = on; btnSpin.setAttribute('aria-pressed', String(on)); }
 btnSpin.onclick = () => setSpin(!controls.autoRotate);
 document.getElementById('btnReset').onclick = () => { moved = false; fitCamera(); };
@@ -262,7 +274,7 @@ const reticle = new THREE.Group(); reticle.visible = false; scene.add(reticle); 
 }
 function showMsg(text) { const m = $('msg'); m.textContent = text; m.hidden = false; clearTimeout(showMsg.t); showMsg.t = setTimeout(() => { m.hidden = true; }, 9000); }
 function arButtons(placed) {
-  for (const id of ['arOpen', 'arL', 'arR', 'arMove']) $(id).hidden = !placed;
+  for (const id of ['arOpen', 'arSide', 'arL', 'arR', 'arMove']) $(id).hidden = !placed;
   $('arhint').hidden = placed;
 }
 scene.add(key.target);
@@ -316,6 +328,7 @@ function updateAR(frame) {
 }
 $('arui').addEventListener('beforexrselect', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 $('arOpen').onclick = toggleGate;
+$('arSide').onclick = toggleSide;
 $('arL').onclick = () => { gate.rotation.y += Math.PI / 18; };
 $('arR').onclick = () => { gate.rotation.y -= Math.PI / 18; };
 $('arMove').onclick = () => setPlaced(false);
