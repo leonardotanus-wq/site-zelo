@@ -2,6 +2,7 @@
   var WA = '5531973014947';
   var root = document.documentElement.getAttribute('data-root') || '';
   var idx = window.ZELO_INDEX || [];
+  var ES = (document.documentElement.lang || '').toLowerCase().indexOf('es') === 0;
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/oes\b/g, 'ao'); }
   var STOP = { de: 1, do: 1, da: 1, dos: 1, das: 1, para: 1, com: 1, em: 1, no: 1, na: 1, um: 1, uma: 1, que: 1, por: 1, meu: 1, minha: 1, como: 1, qual: 1 };
   function search(q) {
@@ -112,7 +113,7 @@
       var go = f.querySelector('.wa-go');
       if (!go) {
         go = document.createElement('a'); go.className = 'btn line wa-go full'; go.target = '_blank'; go.rel = 'noopener';
-        go.textContent = 'Mensagem pronta. Abrir o WhatsApp →'; go.style.textAlign = 'center'; f.appendChild(go);
+        go.textContent = ES ? 'Mensaje listo. Abrir WhatsApp →' : 'Mensagem pronta. Abrir o WhatsApp →'; go.style.textAlign = 'center'; f.appendChild(go);
       }
       go.href = url;
       var w = null; try { w = window.open(url, '_blank'); } catch (err) {}
@@ -131,8 +132,8 @@
     }
     function open(node, from) {
       close(); last = from;
-      lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Imagem ampliada');
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = 'Fechar ✕';
+      lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', ES ? 'Imagen ampliada' : 'Imagem ampliada');
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = ES ? 'Cerrar ✕' : 'Fechar ✕';
       x.addEventListener('click', close);
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       lb.appendChild(node); lb.appendChild(x); document.body.appendChild(lb); document.body.classList.add('lb-open'); x.focus();
@@ -141,7 +142,7 @@
     document.querySelectorAll('main img').forEach(function (im) {
       if (im.closest('a,button,.logos,.seg5')) return;
       im.classList.add('zoom'); im.tabIndex = 0; im.setAttribute('role', 'button');
-      if (!im.title) im.title = 'Clique para ampliar';
+      if (!im.title) im.title = ES ? 'Haga clic para ampliar' : 'Clique para ampliar';
       function go() { var big = document.createElement('img'); big.src = im.getAttribute('data-full') || im.currentSrc || im.src; big.alt = im.alt || ''; open(big, im); }
       im.addEventListener('click', go);
       im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -152,6 +153,23 @@
         open(v, b);
       });
     });
+  })();
+
+  // idiomas: quando o navegador está no outro idioma do site, uma faixa sugere a outra versão. Só sugere, nunca redireciona.
+  (function () {
+    var alt = document.querySelector('.nav a.lang[hreflang]');
+    if (!alt) return;
+    var to = alt.getAttribute('hreflang').toLowerCase().slice(0, 2);
+    var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    if (nav.indexOf(to) !== 0) return;
+    try { if (localStorage.getItem('zelo-idioma')) return; } catch (err) {}
+    var bar = document.createElement('div'); bar.className = 'langbar'; bar.setAttribute('lang', to);
+    var a = document.createElement('a'); a.href = alt.href; a.textContent = to === 'es' ? 'Ver el sitio en español' : 'Ver o site em português';
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', to === 'es' ? 'Cerrar' : 'Fechar');
+    function keep() { try { localStorage.setItem('zelo-idioma', '1'); } catch (err) {} }
+    x.addEventListener('click', function () { bar.parentNode.removeChild(bar); keep(); });
+    a.addEventListener('click', keep);
+    bar.appendChild(a); bar.appendChild(x); document.body.insertBefore(bar, document.body.firstChild);
   })();
 
   // pré-seleciona o produto vindo de ?produto=

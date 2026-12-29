@@ -34,6 +34,14 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - Tom técnico e confiável, junto com sofisticado e inspiracional. Sem emojis.
 - Nada com a marcação [CONFIRMAR] vai ao ar.
 
+## Versão em espanhol (`/es/`)
+- `build_es.py` gera `site/es/`: início, catálogo, quatro produtos (Zelo Smart Gate, Puertas Rápidas Industriales, Puerta Rápida BRT, Zelo Mobi) e contato. É chamado pelo `build.py`; não rode sozinho.
+- Os textos em espanhol ficam no próprio `build_es.py` (dicionário `ES`) e são traduções das páginas em português. Mudou um dado do produto em `data.py`? Mude também em `build_es.py`. Fotos, vídeos, cores e PDFs vêm de `data.py`.
+- `idiomas.py` (`ALT_ES`) liga cada página em português à sua versão em espanhol. É dele que saem o `hreflang` e o destino do botão "Español" / "Português". Página nova em espanhol: acrescente o par ali.
+- As regras de texto da Zelo valem igual: "aproximadamente 1 segundo", sem preço (a seção de investimento não existe em espanhol), sem percentuais de ganho. O `publicar.py` confere `public_html/es/`.
+- O site nunca redireciona pelo idioma nem pelo IP: só mostra uma faixa sugerindo a outra versão quando o navegador está em espanhol (ou em português, nas páginas em espanhol).
+- Blog, páginas de cidade, projetos e os demais produtos continuam só em português.
+
 ## Cuidados
 - Nunca apague nem renomeie páginas existentes (os endereços estão no Google).
 - Não mexa em `.htaccess`: ele fica só no servidor.

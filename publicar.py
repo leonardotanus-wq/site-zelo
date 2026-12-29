@@ -45,6 +45,18 @@ def main():
         assert a["slug"] + "/" in open(os.path.join(pub, "blog.html"), encoding="utf-8").read(), "artigo fora da lista do blog"
         assert a["slug"] + "/" in open(os.path.join(pub, "sitemap.xml"), encoding="utf-8").read(), "artigo fora do sitemap"
     assert n >= 54, "paginas a menos do que o esperado"
+    # versao em espanhol: as mesmas regras de texto valem para public_html/es/
+    es = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(pub, "es")) for f in fs if f.endswith(".html")]
+    assert len(es) >= 7, "paginas em espanhol a menos do que o esperado"
+    sm = open(os.path.join(pub, "sitemap.xml"), encoding="utf-8").read()
+    for p in es:
+        t = open(p, encoding="utf-8").read()
+        txt = re.sub(r"<script.*?</script>|<[^>]+>", " ", t, flags=re.S)
+        for ruim in (r"menos de 1 segundo", r"qui[eé]n(es)? conf[ií]a", r"\[CONFIRMAR", r"Zelo Protege(?!\w)", r"R\$", r"\breales\b"):
+            assert not re.search(ruim, txt, flags=re.I), f"texto proibido em {p}: {ruim}"
+        assert '<html lang="es"' in t and 'hreflang="pt-BR"' in t and 'hreflang="es"' in t, "pagina em espanhol sem idioma ou hreflang: " + p
+        rel = os.path.relpath(p, pub).replace(os.sep, "/")
+        assert ("https://zeloprotege.com/" + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)) in sm, "pagina em espanhol fora do sitemap: " + rel
     print(f"OK: {n} paginas em public_html/. Faca o commit e o push para o ramo main.")
 if __name__ == "__main__":
     main()

@@ -3,6 +3,7 @@
 import os, json, html
 from data import *
 from data_extra import *
+from idiomas import ALT_ES, hreflang
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 e = html.escape
@@ -32,7 +33,7 @@ def head(R, title, desc):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="icon" href="{R}assets/img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<!--alt--><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="{R}assets/site.css?v={VER}">
 </head>
@@ -57,7 +58,8 @@ def header(R, active):
 <nav class="nav" aria-label="Principal">{nav}
 <div class="more"><button class="morebtn" type="button" aria-expanded="false" aria-controls="menu-mais">Mais <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></button>
 <div class="drop" id="menu-mais"><a href="{R}sobre.html">Sobre a Zelo</a><a href="{R}onde-encontrar.html">Onde encontrar</a><a href="{R}blog.html">Blog</a><a href="{R}contato.html">Contato</a><hr>
-<a href="https://distribuidor.zeloprotege.com/">Área do distribuidor</a><a href="https://investidor.zeloprotege.com/">Área do investidor</a></div></div></nav>
+<a href="https://distribuidor.zeloprotege.com/">Área do distribuidor</a><a href="https://investidor.zeloprotege.com/">Área do investidor</a></div></div>
+<a class="lang" href="{R}<!--es-->" lang="es" hreflang="es">Español</a></nav>
 <a class="btn sm" href="{R}contato.html">Pedir orçamento</a>
 </div></header>
 <main id="conteudo">
@@ -79,7 +81,7 @@ def footer(R):
 <h4 style="margin-top:20px">ENDEREÇO</h4><span class="w">{c["rua"]}</span><span class="w">{c["bairro"]}</span><span class="w">{c["cidade"]}</span></div>
 </div>
 <div class="wrap redes"><h4>REDES SOCIAIS</h4><div><a href="https://www.instagram.com/zeloprotege/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.facebook.com/zeloprotege/" target="_blank" rel="noopener me">Facebook</a><a href="https://www.linkedin.com/company/zelo-protege/" target="_blank" rel="noopener me">LinkedIn</a><a href="https://www.youtube.com/@zeloprotege" target="_blank" rel="noopener me">YouTube</a><a href="https://x.com/ZeloProtege" target="_blank" rel="noopener me">X</a><a href="https://www.threads.com/@zeloprotege" target="_blank" rel="noopener me">Threads</a><a href="https://br.pinterest.com/zeloequipamentos/" target="_blank" rel="noopener me">Pinterest</a></div></div>
-<div class="wrap end"><span>{c["razao"]}</span><span>www.zeloprotege.com</span></div></footer>
+<div class="wrap end"><span>{c["razao"]}</span><span>www.zeloprotege.com · Português · <a href="{R}<!--es-->" lang="es" hreflang="es">Español</a></span></div></footer>
 <a class="wa" href="{WA_LINK}" target="_blank" rel="noopener">WhatsApp</a>
 <script src="{R}assets/search-index.js?v={VER}"></script>
 <script src="{R}assets/site.js?v={VER}"></script>
@@ -218,7 +220,10 @@ def write(path, R, title, desc, body, active=None):
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
-        f.write(head(R, title, desc) + header(R, active) + body + footer(R))
+        out = head(R, title, desc) + header(R, active) + body + footer(R)
+        # idiomas: páginas com versão em espanhol recebem hreflang; o seletor leva à página equivalente ou ao início em espanhol
+        out = out.replace("<!--alt-->", hreflang(LIVE, path) if path in ALT_ES else "").replace("<!--es-->", ALT_ES.get(path, "es/index.html"))
+        f.write(out)
 
 
 def dots(n):
@@ -844,7 +849,9 @@ def build_busca():
 
 if __name__ == "__main__":
     build_home(); build_solucoes(); build_produtos(); build_projetos(); build_cases(); build_onde(); build_suporte(); build_revenda(); build_sobre(); build_blog(); build_posts(); build_contato(); build_busca(); build_404(); build_privacidade()
+    import sys, build_es
+    n_es = build_es.build_all(sys.modules[__name__])
     with open(os.path.join(OUT, "assets", "search-index.js"), "w", encoding="utf-8") as f:
         f.write("window.ZELO_INDEX=" + json.dumps(INDEX, ensure_ascii=False) + ";")
     n = sum(len([x for x in fs if x.endswith(".html")]) for _, _, fs in os.walk(OUT))
-    print(n, "páginas ·", len(INDEX), "itens na busca")
+    print(n, "páginas ·", n_es, "em espanhol ·", len(INDEX), "itens na busca")
