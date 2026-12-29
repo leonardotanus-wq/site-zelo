@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zelo Visão: demonstração</title>
+<title>IA para câmeras Zelo: demonstração</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -189,8 +189,8 @@ li.hot .pill{background:var(--red);color:#fff}
     <div class="opt" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
       <label for="sLock"><input type="checkbox" id="sLock" checked> Travar as portas com pessoa na pista</label>
       <label for="sFree">Liberar <input type="number" id="sFree" min="0" max="60" step="1" value="3"> s após a pista ficar livre</label>
-      <label class="voz" for="sSay1">Alto-falante 1 <input type="text" id="sSay1" maxlength="160" value="Homem na pista. Portas travadas. Homem na pista."></label>
-      <label class="voz" for="sSay2">Alto-falante 2 <input type="text" id="sSay2" maxlength="160" value="Saia da pista para as portas se abrirem. Homem na pista."></label>
+      <label class="voz" for="sSay1">Alto-falante 1 <input type="text" id="sSay1" maxlength="160" value="Pessoa na pista. Não abriremos a porta."></label>
+      <label class="voz" for="sSay2">Alto-falante 2 <input type="text" id="sSay2" maxlength="160" value="Saia da pista para a porta abrir."></label>
       <button class="btn" id="sEmerg" type="button" hidden>Emergência: liberar portas</button>
     </div>
     <p class="info" id="sInfo" role="status"></p>
