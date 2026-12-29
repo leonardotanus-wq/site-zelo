@@ -29,6 +29,9 @@
   .arbar button { font:inherit; font-size:14px; font-weight:600; color:#16181b; background:rgba(255,255,255,.92); border:0; border-radius:999px; padding:12px 16px; min-width:48px; }
   .arbar button.primary { background:#16181b; color:#fff; }
   [hidden] { display:none !important; }
+  #sepRow { flex:0 0 auto; width:0; min-width:100%; display:flex; align-items:center; justify-content:center; gap:12px; padding:6px 12px 2px; font-size:13px; color:var(--muted); box-sizing:border-box; }
+  #sepRow input { flex:0 1 280px; min-width:0; accent-color:var(--accent); }
+  #sepRow[hidden] { display:none; }
   #load { position:fixed; inset:0; display:grid; place-items:center; font-size:13px; color:var(--muted); background:#c9cbce; transition:opacity .5s; }
   #load.done { opacity:0; pointer-events:none; }
   @media (max-width:640px){ .note{display:none} .head{left:18px;top:16px} .head h1{font-size:18px} .bar{bottom:16px} .bar button{padding:10px 13px;font-size:12.5px} }
@@ -44,8 +47,10 @@
 </div>
 
 <div class="bar" role="group" aria-label="Controles do modelo">
+  <label id="sepRow" hidden>Separação <input id="sep" type="range" min="0" max="100" value="100"></label>
   <button id="btnOpen" aria-pressed="false">Abrir portão</button>
   <button id="btnInside" aria-pressed="false">Ver componentes internos</button>
+  <button id="btnExplode" aria-pressed="false">Explodir</button>
   <button id="btnSide" title="Lado visto de frente para a caixa do motor">Motor: direito</button>
   <button id="btnSpin" aria-pressed="true">Giro automático</button>
   <button id="btnReset">Recentrar</button>
@@ -53,7 +58,7 @@
 </div>
 
 <div id="msg" role="status" hidden></div>
-<a id="iosAR" rel="ar" href="assets/smart-gate.usdz?v=2" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
+<a id="iosAR" rel="ar" href="assets/smart-gate.usdz?v=3" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
 
 <div id="arui" hidden>
   <p id="arhint">Aponte a câmera para o piso e mova o celular devagar. Quando a marca aparecer, toque na tela para posicionar o portão em tamanho real.</p>
@@ -115,7 +120,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.enablePan = true;
 controls.screenSpacePanning = true;
-const PAN_MIN = new THREE.Vector3(-2.6, 0, -1.2), PAN_MAX = new THREE.Vector3(2.6, 3.0, 1.2);   // limites do deslocamento
+const PAN_MIN = new THREE.Vector3(-3.4, 0, -1.4), PAN_MAX = new THREE.Vector3(3.4, 4.2, 1.4);   // limites do deslocamento
 controls.minDistance = 0.35;
 controls.maxDistance = 22;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
@@ -127,7 +132,7 @@ const key = new THREE.DirectionalLight(0xffffff, 2.6);
 key.position.set(5, 8, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 22 });
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 22 });
 key.shadow.bias = -0.0003;
 key.shadow.normalBias = 0.002;
 key.shadow.radius = 5;
@@ -209,18 +214,23 @@ function layoutScreen(t) {                     // t: 0 fechado, 1 aberto
 layoutScreen(0);
 
 /* ---------- modelo do projeto (convertido do DWG) ---------- */
-const covers = [];
-new GLTFLoader().load('assets/model.glb?v=2', (gltf) => {
+const covers = [], exploded = [];
+new GLTFLoader().load('assets/model.glb?v=3', (gltf) => {
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const [mat, grp] = o.name.split('__');
     o.material = M[mat] || M.steel;
     o.castShadow = true; o.receiveShadow = true;
+    const ex = o.geometry.getAttribute('_explode');       // deslocamento de cada peça na vista explodida
+    if (ex) {
+      o.geometry.morphAttributes.position = [ex]; o.geometry.morphTargetsRelative = true; o.geometry.deleteAttribute('_explode');
+      o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); o.updateMorphTargets(); exploded.push(o);
+    }
     if (grp === 'cover') covers.push(o);
     const lv = /^lvl(\d)/.exec(grp || '');
     if (lv) levelGroups[+lv[1]].push(o);
   });
-  body.add(gltf.scene);
+  full = gltf.scene; body.add(full);
   layoutScreen(state.open);
   for (const c of covers) c.visible = btnInside.getAttribute('aria-pressed') !== 'true';
   document.getElementById('load').classList.add('done');
@@ -230,6 +240,7 @@ new GLTFLoader().load('assets/model.glb?v=2', (gltf) => {
 const state = { open: 0, target: 0, from: 0, t0: 0 };
 const btnOpen = document.getElementById('btnOpen'), btnInside = document.getElementById('btnInside'), btnSpin = document.getElementById('btnSpin');
 function toggleGate() {
+  if (!state.target) setExplode(false);
   state.from = state.open; state.target = state.target ? 0 : 1; state.t0 = performance.now();
   const label = state.target ? 'Fechar portão' : 'Abrir portão';
   btnOpen.textContent = label; document.getElementById('arOpen').textContent = label;
@@ -238,6 +249,7 @@ function toggleGate() {
 btnOpen.onclick = toggleGate;
 btnInside.onclick = () => {
   const on = btnInside.getAttribute('aria-pressed') !== 'true';
+  if (on) setExplode(false);
   btnInside.setAttribute('aria-pressed', String(on));
   for (const c of covers) c.visible = !on;
 };
@@ -246,8 +258,29 @@ function toggleSide() {                         // a caixa esquerda do projeto �
   const label = body.scale.x < 0 ? 'Motor: esquerdo' : 'Motor: direito';
   btnSide.textContent = label;
   $('arSide').textContent = label;
-  $('iosAR').href = body.scale.x < 0 ? 'assets/smart-gate-esquerda.usdz?v=2' : 'assets/smart-gate.usdz?v=2';
+  $('iosAR').href = body.scale.x < 0 ? 'assets/smart-gate-esquerda.usdz?v=3' : 'assets/smart-gate.usdz?v=3';
 }
+/* vista explodida: k vai de 0 (montado) a 1 (separado) */
+const xp = { k: 0, from: 0, to: 0, t0: 0, on: false };
+const btnExplode = document.getElementById('btnExplode'), sep = document.getElementById('sep');
+function applyExplode(k) {
+  xp.k = k;
+  for (const o of exploded) o.morphTargetInfluences[0] = k;
+  screen.position.set(0, 0.35 * k, -0.6 * k);              // o pano da tela recua e deixa cabos e roldanas à frente
+}
+function setExplode(on) {
+  if (on === xp.on) return;
+  xp.on = on; xp.from = xp.k; xp.to = on ? 1 : 0; xp.t0 = performance.now();
+  btnExplode.textContent = on ? 'Montar' : 'Explodir'; btnExplode.setAttribute('aria-pressed', String(on));
+  document.getElementById('sepRow').hidden = !on; sep.value = 100;
+  if (on) {
+    if (state.target) toggleGate();                        // explode sempre com o portão fechado e completo
+    if (btnInside.getAttribute('aria-pressed') === 'true') btnInside.click();
+  }
+  moved = false; fitCamera();
+}
+btnExplode.onclick = () => setExplode(!xp.on);
+sep.oninput = () => { xp.from = xp.to = sep.value / 100; applyExplode(xp.to); };
 const btnSide = document.getElementById('btnSide');
 btnSide.onclick = toggleSide;
 function setSpin(on) { controls.autoRotate = on; btnSpin.setAttribute('aria-pressed', String(on)); }
@@ -281,12 +314,30 @@ scene.add(key.target);
 function aimLight() { key.target.position.copy(gate.position); key.position.copy(gate.position).add(_v.set(5, 8, 6)); }   // a sombra acompanha o portão
 function setPlaced(p) { ar.placed = p; gate.visible = p; reticle.visible = false; arButtons(p); if (p) aimLight(); }
 
+/* modelo leve: só o que aparece com o portão montado; é o único usado na realidade aumentada */
+let full = null, light = null;
+function useLight(on) { if (light && full) { light.visible = on; full.visible = !on; } }
+function loadLight() {
+  new GLTFLoader().load('assets/model-ra.glb?v=3', (g) => {
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const [mat, grp] = o.name.split('__');
+      o.material = M[mat] || M.steel; o.castShadow = true;
+      const lv = /^lvl(\d)/.exec(grp || ''); if (lv) levelGroups[+lv[1]].push(o);
+    });
+    light = g.scene; light.visible = false; body.add(light); layoutScreen(state.open);
+    if (ar.session) useLight(true);
+  });
+}
+if (navigator.xr) navigator.xr.isSessionSupported('immersive-ar').then((ok) => { if (ok) loadLight(); }).catch(() => {});
+
 async function startAR() {
   let session;
   try {
     session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: $('arui') } });
   } catch (e) { showMsg('Não foi possível abrir a câmera. Confira se o acesso à câmera foi permitido para este site.'); return; }
   setSpin(false); controls.enabled = false;
+  setExplode(false); xp.from = xp.to = 0; applyExplode(0); useLight(true);
   for (const c of covers) c.visible = true;
   btnInside.setAttribute('aria-pressed', 'false');
   scene.background = null; scene.fog = null; floor.visible = false; shadowCatcher.visible = true;
@@ -306,7 +357,7 @@ async function startAR() {
 }
 function endAR() {
   if (ar.hit) { try { ar.hit.cancel(); } catch (e) {} }
-  ar.session = null; ar.hit = null; ar.placed = false;
+  ar.session = null; ar.hit = null; ar.placed = false; useLight(false);
   reticle.visible = false; shadowCatcher.visible = false; floor.visible = true;
   gate.visible = true; gate.position.set(0, 0, 0); gate.rotation.y = 0; aimLight();
   scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 20, 40);
@@ -348,9 +399,10 @@ $('btnAR').onclick = async () => {
 
 let moved = false;                               // a pessoa já mexeu na vista
 function fitCamera() {                           // afasta a câmera até o portão inteiro caber na largura da tela
-  const d = Math.max(8.3, 2.7 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
-  controls.target.set(0, 1.3, 0);
-  camera.position.set(4.4, 0.7, 7.0).normalize().multiplyScalar(d).add(controls.target);
+  const e = xp.on;                               // a vista explodida ocupa mais espaço
+  const d = Math.max(e ? 11.5 : 8.3, (e ? 3.5 : 2.7) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+  controls.target.set(0, e ? 1.75 : 1.3, 0);
+  camera.position.set(e ? 3.2 : 4.4, e ? 2.0 : 0.7, 7.0).normalize().multiplyScalar(d).add(controls.target);
 }
 function resize() {
   if (renderer.xr.isPresenting) return;
@@ -368,6 +420,11 @@ const DUR = 1000;                              // abre e fecha em aproximadament
 renderer.setAnimationLoop((_, frame) => {
   const now = performance.now();
   if (frame && ar.session) updateAR(frame);
+  if (xp.from !== xp.to) {
+    const k = Math.min((now - xp.t0) / 1400, 1), e = k * k * (3 - 2 * k);
+    applyExplode(xp.from + (xp.to - xp.from) * e);
+    if (k >= 1) xp.from = xp.to;
+  }
   if (state.open !== state.target) {
     const k = Math.min((now - state.t0) / DUR, 1), e = k * k * (3 - 2 * k);
     state.open = state.from + (state.target - state.from) * e;
