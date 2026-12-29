@@ -72,7 +72,7 @@
 </div>
 
 <div id="msg" role="status" hidden></div>
-<a id="iosAR" rel="ar" href="assets/smart-gate.usdz?v=3" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
+<a id="iosAR" rel="ar" href="assets/smart-gate.usdz?v=4" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
 
 <div id="arui" hidden>
   <p id="arhint">Aponte a câmera para o piso e mova o celular devagar. Quando a marca aparecer, toque na tela para posicionar o portão em tamanho real.</p>
@@ -197,6 +197,7 @@ const M = {
   spring:new THREE.MeshStandardMaterial({ color: 0x3b4450, metalness: 1, roughness: 0.38 }),
   cable: new THREE.MeshStandardMaterial({ color: 0x70757b, metalness: 1, roughness: 0.45 }),
   mesh:  new THREE.MeshStandardMaterial({ color: 0x0b0b0c, alphaMap: texMesh, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.8, metalness: 0 }),
+  hem:   new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.85, metalness: 0 }),
   floor: new THREE.MeshStandardMaterial({ color: 0xb9bbbe, map: texConcrete, roughness: 0.62, metalness: 0 }),
 };
 for (const k of ['frame', 'steel', 'zinc', 'alu', 'brass', 'nylon', 'spring', 'cable']) M[k].side = THREE.DoubleSide;
@@ -211,12 +212,17 @@ const SW = SCREEN.x1 - SCREEN.x0, SX = (SCREEN.x0 + SCREEN.x1) / 2;
 const gate = new THREE.Group(); scene.add(gate);     // tudo o que é posicionado na realidade aumentada
 const body = new THREE.Group(); gate.add(body);        // espelhado quando o motor fica do lado esquerdo
 const screen = new THREE.Group(); body.add(screen);
-const panels = [];
+const panels = [], HEM = [-1.965, 1.960];
 for (let i = 0; i < N; i++) {
   const L = ys0[i + 1] - ys0[i];
   const mk = (v0) => { const geo = new THREE.PlaneGeometry(SW, L / 2);
     const uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (SW / TILE), (v0 + uv.getY(k)) * (L / 2 / TILE));
-    const m = new THREE.Mesh(geo, M.mesh); m.renderOrder = 2; screen.add(m); return m; };
+    const m = new THREE.Mesh(geo, M.mesh); m.renderOrder = 2; screen.add(m);
+    for (const x of HEM) {                       // bainha lateral: faz parte da tela e sanfona junto
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.034, L / 2, 0.006), M.hem);
+      h.position.set(x - SX, 0, -0.0015); h.castShadow = true; m.add(h);
+    }
+    return m; };
   panels.push([mk(0), mk(1)]);
 }
 const levelGroups = Array.from({ length: N }, () => []);   // peças do projeto que sobem com cada cabo
@@ -237,7 +243,7 @@ layoutScreen(0);
 
 /* ---------- modelo do projeto (convertido do DWG) ---------- */
 const covers = [], exploded = [];
-new GLTFLoader().load('assets/model.glb?v=3', (gltf) => {
+new GLTFLoader().load('assets/model.glb?v=4', (gltf) => {
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const [mat, grp] = o.name.split('__');
@@ -280,7 +286,7 @@ function toggleSide() {                         // a caixa esquerda do projeto �
   const label = body.scale.x < 0 ? 'Motor: esquerdo' : 'Motor: direito';
   btnSide.textContent = label;
   $('arSide').textContent = label;
-  $('iosAR').href = body.scale.x < 0 ? 'assets/smart-gate-esquerda.usdz?v=3' : 'assets/smart-gate.usdz?v=3';
+  $('iosAR').href = body.scale.x < 0 ? 'assets/smart-gate-esquerda.usdz?v=4' : 'assets/smart-gate.usdz?v=4';
 }
 /* vista explodida: k vai de 0 (montado) a 1 (separado) */
 const xp = { k: 0, from: 0, to: 0, t0: 0, on: false };
@@ -340,7 +346,7 @@ function setPlaced(p) { ar.placed = p; gate.visible = p; reticle.visible = false
 let full = null, light = null;
 function useLight(on) { if (light && full) { light.visible = on; full.visible = !on; } }
 function loadLight() {
-  new GLTFLoader().load('assets/model-ra.glb?v=3', (g) => {
+  new GLTFLoader().load('assets/model-ra.glb?v=4', (g) => {
     g.scene.traverse((o) => {
       if (!o.isMesh) return;
       const [mat, grp] = o.name.split('__');
