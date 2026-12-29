@@ -23,7 +23,7 @@
 .uso .som{margin:12px 0 0;border-color:var(--blue);color:var(--blue)}
 .centro{max-width:760px;margin:0 auto;text-align:center}.centro .h,.centro .sub{margin-left:auto;margin-right:auto}
 .steps.mt{margin-top:48px}
-.palco{margin-top:36px;border:1px solid var(--dline);background:#0B0C0D;padding:20px;border-radius:4px}
+.palco{min-height:420px;margin-top:28px;border:1px solid var(--dline);background:#0B0C0D;padding:20px;border-radius:4px}
 .palco iframe{display:block;width:100%;height:760px;border:0}
 .capa{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px 8px}
 .capa h3{font-size:24px;font-weight:400;max-width:560px}.capa p{color:var(--dmut);max-width:520px}
@@ -34,6 +34,8 @@
 .regra{border-left:3px solid var(--blue);padding:2px 0 2px 14px;font-weight:600;color:var(--txt)!important}
 .lk{background:none;border:0;padding:8px 0;margin-top:6px;color:var(--blue);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 @media (max-width:900px){.topo{padding:44px 0 56px}.topo h1{font-size:38px}.topo .lead{font-size:18px}.filme{margin-top:32px}.usos{grid-template-columns:1fr;gap:44px}}
+.palco iframe.tela{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;z-index:9999;background:#000}
+@media (max-width:760px){.filme{aspect-ratio:4/5;margin-left:-20px;margin-right:-20px;border-radius:0;border:0}.palco{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0;padding:14px}}
 </style>
 </head>
 <body>
@@ -59,7 +61,7 @@
 <p class="lead">Você escreve em português o que a câmera deve observar. O sistema responde com luz, voz, sirene ou com o portão.</p>
 <div class="acts"><a class="btn" href="#veja">Veja você mesmo</a><a class="btn ghost" href="#entenda">Entenda como funciona</a></div>
 </div>
-<div class="filme"><video src="assets/supermercado.mp4" poster="assets/supermercado.jpg" autoplay muted loop playsinline aria-label="Animação ilustrativa: o portão de um supermercado está aberto, uma pessoa entra e nada acontece; quando um grupo de mais de 10 pessoas se aproxima, a câmera percebe, o portão fecha e o alto-falante avisa"></video></div><button class="som" type="button" data-som>Assistir com som</button>
+<div class="filme"><video data-h="assets/supermercado" data-v="assets/supermercado-vertical" autoplay muted loop playsinline aria-label="Animação ilustrativa: o portão de um supermercado está aberto, uma pessoa entra e nada acontece; quando um grupo de mais de 10 pessoas se aproxima, a câmera percebe, o portão fecha e o alto-falante avisa"></video></div><button class="som" type="button" data-som>Assistir com som</button>
 </div></section>
 
 <section class="sec" id="entenda"><div class="wrap">
@@ -74,18 +76,15 @@
 <section class="sec dark" id="veja"><div class="wrap">
 <div class="centro"><h2 class="h">Veja você mesmo</h2>
 <p class="sub">Configure agora, em português, com a câmera do seu computador ou celular. A imagem é analisada no seu aparelho e não é enviada para ninguém.</p></div>
-<div class="palco" id="palco"><div class="capa" id="capa">
-<h3 id="capaT">Escreva "se eu fizer joia, toca a sirene" e faça o gesto.</h3>
-<p id="capaP">Ligue o som, clique em "Ligar câmera" e autorize o acesso no navegador.</p>
-<button class="btn" type="button" id="abrir">Abrir a demonstração</button>
-</div></div>
+<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:#fff">Ligue a câmera e sorria.</strong> Depois toque em "joia" ou escreva a sua regra. No celular, tire do modo silencioso para ouvir a sirene.</p>
+<div class="palco" id="palco"></div>
 </div></section>
 
 <section class="sec" id="usos"><div class="wrap">
 <div class="centro"><h2 class="h">Onde usar</h2>
 <p class="sub">Em sistemas anti-invasão e de controle de acesso, para perceber a aproximação e reagir antes.</p></div>
 <div class="usos">
-<article class="uso"><div class="filme"><video src="assets/brt.mp4?v=2" poster="assets/brt.jpg?v=2" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button>
+<article class="uso"><div class="filme"><video data-h="assets/brt" data-v="assets/brt-vertical" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button>
 <h3>Estações de BRT</h3><p class="regra">Se houver pessoa na pista, siga com a luz, avise e não abra a porta.</p><p>Conceito em desenvolvimento, para trabalhar junto com a Porta Rápida BRT.</p><button class="lk" type="button" id="lkBrt">Testar o conceito com a minha câmera →</button></article>
 <article class="uso"><img class="foto" src="assets/supermercado-aviso.jpg" alt="Imagem ilustrativa: portão fechado e aviso no alto-falante diante de um grupo grande" loading="lazy">
 <h3>Shoppings e supermercados</h3><p class="regra">Se 10 ou mais pessoas se aproximarem, feche o portão e avise.</p><p>O cliente entra normalmente. O portão só responde quando um grupo grande chega de uma vez.</p></article>
@@ -116,12 +115,17 @@
 </main>
 <script>
 (function(){
-  var $ = function(i){ return document.getElementById(i); }, capa = $('capa'), modo = 'regras', aberto = null;
-  function abrir(){ capa.style.display = 'none'; if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'demo/?modo=' + modo; $('palco').appendChild(aberto); }
-  $('abrir').onclick = abrir;
-  $('lkBrt').onclick = function(){ modo = 'brt'; if (aberto) { aberto.remove(); aberto = null; } capa.style.display = ''; $('capaT').textContent = 'Uma luz acompanha quem anda na pista, e o alto-falante pede que a pessoa saia.'; $('capaP').textContent = 'Deixe a câmera afastada, para ver a pessoa inteira. Depois desenhe a pista e a porta sobre a imagem.'; $('veja').scrollIntoView(); };
-  addEventListener('message', function(e){ if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && e.data.zeloVisao) aberto.style.height = Math.max(420, e.data.zeloVisao + 4) + 'px'; });
+  var $ = function(i){ return document.getElementById(i); }, modo = 'regras', aberto = null;
+  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'demo/?modo=' + modo; $('palco').appendChild(aberto); }
+  /* Carrega a demonstração quando a pessoa está chegando nela, sem pesar na abertura da página. */
+  if (window.IntersectionObserver) { var ob = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { ob.disconnect(); if (!aberto) abrir(); } }, {rootMargin: '250px'}); ob.observe($('palco')); } else abrir();
+  document.querySelectorAll('a[href="#veja"]').forEach(function(l){ l.addEventListener('click', function(){ if (!aberto) abrir(); }); });
+  $('lkBrt').onclick = function(){ modo = 'brt'; $('dica').textContent = 'Deixe a câmera afastada, para ver a pessoa inteira. Depois desenhe a pista e a porta sobre a imagem.'; abrir(); $('veja').scrollIntoView(); };
+  addEventListener('message', function(e){ if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && 'zeloTela' in e.data) { aberto.classList.toggle('tela', !!e.data.zeloTela); document.documentElement.style.overflow = e.data.zeloTela ? 'hidden' : ''; if (!e.data.zeloTela) $('palco').scrollIntoView({block: 'center'}); }
+    else if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && e.data.zeloVisao && !aberto.classList.contains('tela')) aberto.style.height = Math.max(420, e.data.zeloVisao + 4) + 'px'; });
   var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, vs = [].slice.call(document.querySelectorAll('.filme video'));
+  /* Celular recebe o vídeo vertical, de borda a borda; telas maiores, o horizontal. */
+  var fino = matchMedia('(max-width:760px)').matches; vs.forEach(function(v){ var n = fino ? v.dataset.v : v.dataset.h; v.poster = n + '.jpg?v=3'; v.src = n + '.mp4?v=3'; });
   function rotulo(v){ v.parentNode.nextElementSibling.textContent = v.muted ? 'Assistir com som' : 'Tirar o som'; }
   document.querySelectorAll('[data-som]').forEach(function(b){ var v = b.previousElementSibling.querySelector('video'); b.onclick = function(){ if (v.muted) { vs.forEach(function(o){ o.muted = true; rotulo(o); }); v.muted = false; v.currentTime = 0; v.play(); } else v.muted = true; rotulo(v); }; });
   if (calmo) vs.forEach(function(v){ v.autoplay = false; v.pause(); v.controls = true; });

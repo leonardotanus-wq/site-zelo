@@ -23,6 +23,25 @@ body{background:#0B0C0D;overflow-x:hidden}
 .m-regras .st{display:none}
 .m-brt .panel>*:not(.st):not(.log):not(.foot):not(style),.m-brt .read{display:none!important}
 .m-brt .st{border:0;padding:0;background:none}
+#fechar{display:none}
+.cheia,.cheia body{height:100%;overflow:hidden}
+.cheia #fechar{display:block;position:fixed;right:10px;top:10px;z-index:9;background:rgba(11,12,13,.78);border-color:rgba(255,255,255,.5);font-weight:600}
+.cheia .top{position:fixed;left:10px;top:10px;z-index:8;padding:0!important}.cheia .relay{background:rgba(11,12,13,.78);padding:11px 14px}.cheia .relay.on{background:#c62a20}
+.cheia .bar,.cheia .zlist,.cheia .log,.cheia .foot,.cheia .chips+.perr:empty{display:none!important}
+.stage .empty{cursor:pointer}
+.cheia .msg{position:fixed;left:10px;right:10px;top:62px;margin:0;z-index:7;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.m-regras.cheia .stage{position:fixed;inset:0;border:0;border-radius:0!important;aspect-ratio:auto}
+.m-regras.cheia .stage video,.m-regras.cheia .stage #overlay{object-fit:cover}
+.m-regras.cheia .zbar{position:fixed;right:10px;top:92px;margin:0;z-index:7;flex-direction:column;align-items:flex-end}.m-regras.cheia .zbar>span{display:none}.m-regras.cheia .zbar .btn:not(.primary){background:rgba(11,12,13,.7)}
+.m-regras.cheia .read{position:fixed;left:10px;top:92px;margin:0;z-index:7;display:flex;flex-direction:column;gap:6px}.m-regras.cheia .read div{background:rgba(11,12,13,.7);padding:7px 11px;border:0}.m-regras.cheia .read div:nth-child(1),.m-regras.cheia .read div:nth-child(3){display:none}
+.m-regras.cheia .panel{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:34px 12px 14px;background:linear-gradient(transparent,rgba(5,7,12,.9) 24%);display:flex;flex-direction:column;gap:9px}
+.m-regras.cheia .panel h2,.m-regras.cheia .panel .hint,.m-regras.cheia .rules .und{display:none}
+.m-regras.cheia .rules{order:1;margin:0;max-height:112px;overflow:auto;flex-direction:column-reverse;gap:6px}.m-regras.cheia .rules li{background:rgba(23,24,26,.86);padding:9px 11px}.m-regras.cheia .rules li.hot{background:#c62a20}
+.m-regras.cheia .chips{order:2;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.m-regras.cheia .chips button{flex:none;color:#fff;background:rgba(11,12,13,.7);border-color:rgba(255,255,255,.35);padding:9px 13px;font-size:13.5px}
+.m-regras.cheia .perr{order:3;margin:0}.m-regras.cheia .newrule{order:4}.m-regras.cheia .newrule input{font-size:16px}
+.m-brt.cheia .stage{position:fixed;left:0;right:0;top:0;height:56dvh;border:0;border-radius:0!important;aspect-ratio:auto}
+.m-brt.cheia .zbar{position:fixed;right:10px;top:92px;margin:0;z-index:7;flex-direction:column;align-items:flex-end}.m-brt.cheia .zbar>span,.m-brt.cheia #zRect,.m-brt.cheia #zPoly{display:none}
+.m-brt.cheia .panel{position:fixed;left:0;right:0;top:56dvh;bottom:0;overflow:auto;padding:14px 12px;background:#0B0C0D}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -89,13 +108,14 @@ body{background:#0B0C0D;overflow-x:hidden}
 .read small{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .read b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 </style>
+<button class="btn" id="fechar" type="button">Fechar</button>
 <main class="wrap">
 <section aria-label="Câmera">
   <div class="stage" id="stage">
     <video id="video" playsinline muted></video>
     <canvas id="overlay"></canvas>
     <canvas id="zones" aria-label="Áreas desenhadas sobre a imagem"></canvas>
-    <div class="empty"><strong>Câmera desligada</strong><span>Ligue a câmera ou escolha um vídeo gravado para começar.</span></div>
+    <div class="empty"><strong>Câmera desligada</strong><span>Toque aqui para ligar a câmera.</span></div>
   </div>
   <div class="bar">
     <button class="btn primary" id="btnCam" type="button">Ligar câmera</button>
@@ -215,21 +235,31 @@ li.hot .pill{background:var(--red);color:#fff}
 <script>
 /* Os modelos ficam comprimidos no servidor e só são baixados quando uma função precisa deles. */
 (function(){
-  var GZ = {'vision_wasm_internal.wasm': 'motor.bin', 'gesture_recognizer.task': 'maos.bin', 'corpo.tflite': 'corpo.bin'}, orig = window.fetch.bind(window);
+  var GZ = {'vision_wasm_internal.wasm': ['motor.bin', 2907176], 'rosto.task': ['rosto.bin', 3332000], 'gesture_recognizer.task': ['maos.bin', 6332575], 'corpo.tflite': ['corpo.bin', 3403074]};
+  var orig = window.fetch.bind(window), memo = {}, feito = {}, brt = /modo=brt/.test(location.search), base = brt ? ['vision_wasm_internal.wasm', 'corpo.tflite'] : ['vision_wasm_internal.wasm', 'rosto.task'];
+  function avisar(){ var a = 0, b = 0; base.forEach(function(n){ a += Math.min(feito[n] || 0, GZ[n][1]); b += GZ[n][1]; }); if (window.__progresso) window.__progresso(a / b); }
+  function baixar(name){
+    if (memo[name]) return memo[name];
+    return memo[name] = orig(GZ[name][0] + '?v=2').then(async function(res){
+      if (!res.ok) throw new Error('modelo ' + res.status);
+      var partes = [], n = 0, rd = res.body.getReader();
+      for (;;) { var x = await rd.read(); if (x.done) break; partes.push(x.value); n += x.value.length; feito[name] = n; if (base.indexOf(name) >= 0) avisar(); }
+      var bl = new Blob(partes), h = new Uint8Array(await bl.slice(0, 2).arrayBuffer());
+      return h[0] === 31 && h[1] === 139 ? new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : bl.arrayBuffer();
+    }).catch(function(e){ delete memo[name]; throw e; });
+  }
+  window.__baixar = baixar;
   window.fetch = function(input, init){
     var url = typeof input === 'string' ? input : (input && input.url) || String(input), name = url.split('?')[0].split('/').pop();
     if (!GZ[name]) return orig(input, init);
-    return orig(GZ[name] + '?v=1').then(function(res){ if (!res.ok) throw new Error('modelo ' + res.status); return res.arrayBuffer(); }).then(function(ab){
-      var h = new Uint8Array(ab, 0, 2);
-      if (h[0] !== 31 || h[1] !== 139) return ab;
-      return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    }).then(function(ab){ return new Response(ab, {status: 200, headers: {'Content-Type': /wasm$/.test(name) ? 'application/wasm' : 'application/octet-stream'}}); });
+    return baixar(name).then(function(ab){ return new Response(ab, {status: 200, headers: {'Content-Type': /wasm$/.test(name) ? 'application/wasm' : 'application/octet-stream'}}); });
   };
+  /* Tudo começa a baixar em paralelo assim que a demonstração aparece. */
+  base.forEach(function(n){ baixar(n).catch(function(){}); });
   document.documentElement.className = /modo=brt/.test(location.search) ? 'm-brt' : 'm-regras';
 })();
 </script>
-<script src="rosto.js?v=1"></script>
-<script src="visao.js?v=1"></script>
+<script src="visao.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -245,7 +275,7 @@ var mode = null, draft = [], cursor = null, drag = null, role = null;
 function zoneRole(ro){ return zones.filter(function(z){ return z.role === ro; })[0] || null; }
 function saveZones(){ try { localStorage.setItem(ZKEY, JSON.stringify(zones)); } catch (e) {} }
 function view(){
-  var W = stage.clientWidth, H = stage.clientHeight, vw = video.videoWidth || 4, vh = video.videoHeight || 3, k = Math.min(W / vw, H / vh);
+  var W = stage.clientWidth, H = stage.clientHeight, vw = video.videoWidth || 4, vh = video.videoHeight || 3, k = document.documentElement.classList.contains('cheia') && !/modo=brt/.test(location.search) ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh);
   return {W: W, H: H, w: vw * k, h: vh * k, x: (W - vw * k) / 2, y: (H - vh * k) / 2, m: stage.classList.contains('mirror')};
 }
 function toScreen(p, v){ return [v.x + (v.m ? 1 - p[0] : p[0]) * v.w, v.y + p[1] * v.h]; }
@@ -450,6 +480,7 @@ function parseRule(text){
   if (!rule.cond && /alguem|pessoa|gente|invas|invad|intrus|eu aparec|aparecer/.test(cn)) rule.cond = {type: 'count', op: 'ge', n: 1};
   if (!rule.cond) return null;
 
+  if (!h && (rule.cond.type === 'expr' || rule.cond.type === 'gesture' || rule.cond.type === 'fingers')) rule.hold = rule.cond.neg ? 400 : 120;
   if (/sirene|alarme/.test(an)) rule.actions.push({type: 'siren'});
   if (/bip|apit/.test(an)) rule.actions.push({type: 'beep'});
   if (/pisc|tela|luz/.test(an)) rule.actions.push({type: 'flash'});
@@ -775,10 +806,10 @@ async function loadHands(){
   } catch (e) { console.error(e); handState = 'error'; say('Não consegui carregar o reconhecimento de mãos neste navegador.', true); }
 }
 function readHands(vw, vh){
-  hands = [];
+  var pula = alterna() && tick % 2 === 0; if (!pula) hands = [];
   if (station.on || !rules.some(isHandRule)) { $('rHand').textContent = '-'; return; }
   if (handState !== 'ready') { loadHands(); $('rHand').textContent = handState === 'error' ? 'indisponível' : 'carregando'; return; }
-  var res = handAI.recognizeForVideo(video, performance.now());
+  if (!pula) { var res = handAI.recognizeForVideo(video, performance.now());
   hands = res.landmarks.map(function(L, i){
     var P = L.map(function(p){ return [p.x * vw, p.y * vh]; });
     var D = function(a, b){ return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); };
@@ -787,7 +818,7 @@ function readHands(vw, vh){
     var g = res.gestures[i] && res.gestures[i][0], name = g && g.score >= 0.5 && GEST_PT[g.categoryName] ? g.categoryName : null;
     if (D(4, 8) < palm * 0.32 && up[1] && up[2] && up[3]) name = 'OK';
     return {name: name, fingers: up.filter(Boolean).length + (thumb ? 1 : 0), at: [(L[0].x + L[9].x) / 2, (L[0].y + L[9].y) / 2], P: P};
-  });
+  }); }
   octx.lineWidth = Math.max(2, vw / 300);
   hands.forEach(function(h){
     octx.strokeStyle = '#FFD400'; octx.fillStyle = '#FFFFFF';
@@ -800,13 +831,43 @@ function readHands(vw, vh){
 
 /* ---------- Análise de cada quadro ---------- */
 var reading = {count: 0, faces: [], frame: null};
+/* ---------- Rosto: motor leve, feito para celular (mesmo motor das mãos e do corpo) ---------- */
+var faceAI = null, faceState = '', tick = 0, lastImg = null, lastFrame = null, custo = 0;
+async function loadFace(){
+  if (faceState) return; faceState = 'loading';
+  try {
+    faceAI = await createAI(function(V, w){ return V.FaceLandmarker.createFromOptions(w, {baseOptions: {modelAssetPath: 'rosto.task', delegate: 'CPU'}, runningMode: 'VIDEO', numFaces: /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 1 : 3, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.4}); });
+    /* Aquece o motor para o primeiro quadro da câmera já sair rápido. */
+    var c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 64, 64); faceAI.detectForVideo(c, performance.now());
+    faceState = 'ready';
+  } catch (e) { console.error(e); faceState = 'error'; throw e; }
+}
+var ultimo = [];
+/* Celular mais lento com regra de mão: um quadro lê o rosto, o seguinte lê a mão. */
+function alterna(){ return custo > 40 && handState === 'ready' && rules.some(isHandRule); }
+function readFaces(vw, vh){
+  if (faceState !== 'ready') return [];
+  if (alterna() && tick % 2 === 0) return ultimo;
+  var out = faceAI.detectForVideo(video, performance.now());
+  return ultimo = out.faceLandmarks.map(function(L, i){
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0; for (var j = 0; j < L.length; j++) { var p = L[j]; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    var B = {}; out.faceBlendshapes[i].categories.forEach(function(c){ B[c.categoryName] = c.score; });
+    var m = function(a){ return (B[a + 'Left'] + B[a + 'Right']) / 2; }, u = function(v){ return Math.max(0, Math.min(1, v)); };
+    var happy = u(m('mouthSmile') / 0.55), surprised = u(B.jawOpen / 0.5 * 0.85 + Math.max(B.browInnerUp, m('eyeWide')) * 0.35) * (1 - happy * 0.7);
+    var angry = u((m('browDown') - 0.4) / 0.3) * (1 - happy), sad = u(m('mouthFrown') / 0.4) * (1 - happy);
+    return {detection: {box: {x: x0 * vw, y: y0 * vh, width: (x1 - x0) * vw, height: (y1 - y0) * vh}}, expressions: {happy: happy, surprised: surprised, angry: angry, sad: sad, fearful: 0, disgusted: 0, neutral: u(1 - Math.max(happy, surprised, angry, sad))}};
+  });
+}
 function analyze(res){
   var vw = video.videoWidth, vh = video.videoHeight;
   if (!vw) return;
   var sw = 320, sh = Math.max(1, Math.round(320 * vh / vw)), k = sw / vw;
   if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
-  sctx.drawImage(video, 0, 0, sw, sh);
-  var img = sctx.getImageData(0, 0, sw, sh);
+  /* Ler as cores da imagem é caro no celular: só no ritmo em que a cor é usada. */
+  var cor = !station.on && rules.some(function(r){ return r.cond.type === 'shirt' || r.cond.type === 'object'; }), novo = !lastImg || lastImg.width !== sw || lastImg.height !== sh || tick % (cor ? 2 : 10) === 0;
+  tick++;
+  if (novo) { sctx.drawImage(video, 0, 0, sw, sh); lastImg = sctx.getImageData(0, 0, sw, sh); lastFrame = cor ? fractions(lastImg, 0, 0, sw, sh, true) : null; }
+  var img = lastImg;
   if (overlay.width !== vw || overlay.height !== vh) { overlay.width = vw; overlay.height = vh; }
   octx.clearRect(0, 0, vw, vh);
   octx.lineWidth = Math.max(2, vw / 240);
@@ -814,7 +875,7 @@ function analyze(res){
   var faces = res.map(function(r){
     var b = r.detection.box, f = {box: b, expr: r.expressions, torso: null, at: [[(b.x + b.width / 2) / vw, (b.y + b.height / 2) / vh]]};
     var tx0 = Math.max(0, b.x - 0.35 * b.width), tx1 = Math.min(vw, b.x + 1.35 * b.width);
-    var ty0 = Math.min(vh, b.y + 1.55 * b.height), ty1 = Math.min(vh, ty0 + 1.3 * b.height);
+    var ty0 = Math.min(vh, b.y + 1.3 * b.height), ty1 = Math.min(vh, ty0 + 1.3 * b.height);
     if (ty1 - ty0 > 0.25 * b.height && tx1 > tx0) {
       f.torso = fractions(img, Math.floor(tx0 * k), Math.floor(ty0 * k), Math.floor(tx1 * k), Math.floor(ty1 * k), false);
       f.at.push([(tx0 + tx1) / 2 / vw, (ty0 + ty1) / 2 / vh]);
@@ -825,7 +886,7 @@ function analyze(res){
     return f;
   }).sort(function(a, b){ return b.box.width * b.box.height - a.box.width * a.box.height; });
 
-  reading = {count: faces.length, faces: faces, frame: fractions(img, 0, 0, sw, sh, true), img: img};
+  reading = {count: faces.length, faces: faces, frame: lastFrame, img: img};
   try { readBodies(vw, vh); } catch (e) { console.error(e); }
   $('rCount').textContent = String(Math.max(faces.length, bodies.length));
   var f0 = faces[0];
@@ -856,14 +917,14 @@ function test(rule){
     return c.neg ? !yes : yes;
   }
   if (c.type === 'count') return c.op === 'lt' ? Math.max(fs.length, bs.length) < c.n : Math.max(fs.length, bs.length) >= c.n;
-  if (c.type === 'object') return c.neg ? fr[c.color] < 0.03 : fr[c.color] >= 0.08;
+  if (c.type === 'object') return !!fr && (c.neg ? fr[c.color] < 0.03 : fr[c.color] >= 0.08);
   if (c.type === 'expr') {
     if (c.neg) return fs.length > 0 && fs.every(function(f){ return f.expr.happy < 0.3; });
     return fs.some(function(f){ return f.expr[c.name] >= 0.6; });
   }
   var withT = fs.filter(function(f){ return f.torso; });
   if (c.neg) return withT.length > 0 && withT.some(function(f){ return f.torso[c.color] < 0.2; });
-  return withT.some(function(f){ return f.torso[c.color] >= 0.35; });
+  return withT.some(function(f){ return f.torso[c.color] >= 0.28; });
 }
 
 /* ---------- Regras e disparos ---------- */
@@ -902,7 +963,7 @@ function evaluate(){
   rules.forEach(function(r){
     var raw = test(r);
     if (raw) { r.lost = 0; if (!r.since) r.since = now; if (!r.active && now - r.since >= r.hold) { r.active = true; changed = true; fire(r); } }
-    else { r.since = 0; if (r.active) { if (!r.lost) r.lost = now; if (now - r.lost >= 700) { r.active = false; r.lost = 0; changed = true; } } }
+    else { r.since = 0; if (r.active) { if (!r.lost) r.lost = now; if (now - r.lost   >= 450) { r.active = false; r.lost = 0; changed = true; } } }
   });
   if (changed) { renderRules(); outputs(); }
 }
@@ -960,6 +1021,13 @@ function speak(text){
 /* ---------- Câmera e vídeo ---------- */
 var stream = null, busy = false, ready = false, opts = null, blobUrl = null;
 function say(t, err){ var m = $('msg'); m.textContent = t; m.className = err ? 'msg err' : 'msg'; }
+/* No celular, a câmera ocupa a tela inteira enquanto estiver ligada. */
+function telaCheia(on){
+  var el = document.documentElement;
+  on = on && parent !== window && matchMedia('(max-width:760px)').matches;
+  if (on === el.classList.contains('cheia')) return;
+  el.classList.toggle('cheia', on); parent.postMessage({zeloTela: on ? 1 : 0}, location.origin); setTimeout(drawZones, 60);
+}
 function stopSource(){
   running = false; setMode(null);
   if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
@@ -971,7 +1039,7 @@ function stopSource(){
   $('btnCam').textContent = 'Ligar câmera';
   ['rCount', 'rExpr', 'rShirt', 'rHand'].forEach(function(i){ $(i).textContent = '-'; });
 }
-function go(){ running = true; stage.classList.add('live'); stationInfo(); drawZones(); loop(); }
+function go(){ running = true; if (window.__baixar && !/modo=brt/.test(location.search)) setTimeout(function(){ window.__baixar('gesture_recognizer.task').catch(function(){}); }, 4000); stage.classList.add('live'); telaCheia(true); stationInfo(); drawZones(); loop(); }
 var VIRTUAL = /immersed|transcreen|virtual|\bobs\b|snap camera|manycam|droidcam|iriun|epoccam|\bndi\b|xsplit/i, CAMKEY = 'zelo-visao-camera-v1' + (/modo=brt/.test(location.search) ? '-brt' : ''), triedReal = false;
 async function cameras(){ try { return (await navigator.mediaDevices.enumerateDevices()).filter(function(d){ return d.kind === 'videoinput' && d.deviceId; }); } catch (e) { return []; } }
 async function startCam(deviceId, auto){
@@ -979,7 +1047,7 @@ async function startCam(deviceId, auto){
   stopSource(); audio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador não liberou a câmera. Tente em outro navegador ou use um vídeo gravado.', true); return; }
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio: false, video: deviceId ? {deviceId: {exact: deviceId}} : {width: {ideal: 960}, height: {ideal: 720}, facingMode: 'user'}});
+    stream = await navigator.mediaDevices.getUserMedia({audio: false, video: deviceId ? {deviceId: {exact: deviceId}} : matchMedia('(max-width:760px)').matches ? {width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 30}, facingMode: 'user'} : {width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30}, facingMode: 'user'}});
   } catch (e) {
     say(e && e.name === 'NotFoundError' ? 'Nenhuma câmera encontrada neste computador.' : 'A câmera não foi autorizada. Permita o acesso no navegador e tente de novo, ou use um vídeo gravado.', true); return;
   }
@@ -998,7 +1066,7 @@ async function startCam(deviceId, auto){
   }
   video.srcObject = stream; stage.classList.add('mirror');
   try { await video.play(); } catch (e) {}
-  $('btnCam').textContent = 'Desligar câmera'; var camName = stream.getVideoTracks()[0].label || 'câmera'; say((ready ? 'Ligada e analisando: ' : 'Ligada, carregando a IA: ') + camName);
+  $('btnCam').textContent = 'Desligar câmera'; var camName = stream.getVideoTracks()[0].label || 'câmera'; say(ready && matchMedia('(max-width:760px)').matches ? (/modo=brt/.test(location.search) ? 'Desenhe a pista e a porta.' : 'Sorria para testar.') : (ready ? 'Ligada e analisando: ' : 'Ligada, carregando a IA: ') + camName);
   try {
     var devs = await cameras();
     var sel = $('camSel'), cur = stream.getVideoTracks()[0].getSettings().deviceId; sel.textContent = '';
@@ -1008,6 +1076,8 @@ async function startCam(deviceId, auto){
   } catch (e) {}
   go();
 }
+stage.querySelector('.empty').onclick = function(){ if (!stream) startCam(); };
+$('fechar').onclick = function(){ stopSource(); telaCheia(false); say('Câmera desligada.'); };
 $('btnCam').onclick = function(){ if (stream) { stopSource(); say('Câmera desligada.'); } else startCam(); };
 $('camSel').onchange = function(){ try { localStorage.setItem(CAMKEY, this.options[this.selectedIndex].textContent); } catch (e) {} startCam(this.value); };
 $('fileIn').onchange = function(){
@@ -1020,11 +1090,13 @@ $('fileIn').onchange = function(){
 async function loop(){
   if (!running) return;
   if (ready && !busy && video.readyState >= 2 && video.videoWidth) {
-    busy = true;
-    try { analyze(station.on ? [] : await faceapi.detectAllFaces(video, opts).withFaceExpressions()); } catch (e) { console.error(e); }
-    busy = false;
+    busy = true; var t0 = performance.now();
+    try { analyze(station.on ? [] : readFaces(video.videoWidth, video.videoHeight)); } catch (e) { console.error(e); }
+    busy = false; custo = custo ? custo * .8 + (performance.now() - t0) * .2 : performance.now() - t0;
+    if (window.__demo) window.__demo.custo = custo;
   }
-  setTimeout(loop, 90);
+  /* Próximo quadro logo em seguida, deixando uma folga para a tela não travar. */
+  setTimeout(loop, Math.max(8, Math.min(40, custo * .35)));
 }
 
 /* ---------- Início ---------- */
@@ -1057,13 +1129,12 @@ if (hot0 && hot0.ready) hot0.ready(start); else start({});
 
 (async function(){
   try {
-    await faceapi.nets.tinyFaceDetector.loadFromUri('models');
-    await faceapi.nets.faceExpressionNet.loadFromUri('models');
-    opts = new faceapi.TinyFaceDetectorOptions({inputSize: 416, scoreThreshold: 0.45});
-    ready = true;
-    say(running ? 'Analisando.' : 'IA pronta. Ligue a câmera.');
+    if (/modo=brt/.test(location.search)) await loadBodies(); else await loadFace();
+    ready = true; window.__pct = null;
+    if (running) say('Pronto. ' + (/modo=brt/.test(location.search) ? 'Analisando.' : 'Sorria para testar.')); else say('IA pronta. Ligue a câmera.');
   } catch (e) { console.error(e); say('Não consegui carregar a IA neste navegador.', true); }
 })();
+window.__progresso = function(p){ if (!ready) say((running ? 'Câmera ligada. ' : '') + 'Preparando a IA: ' + Math.round(p * 100) + '%'); };
 
 if (parent !== window) { var lastH = 0; new ResizeObserver(function(){ var h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; parent.postMessage({zeloVisao: h}, location.origin); } }).observe(document.body); }
 window.__demo = {parse: parseRule, describe: describe, get reading(){ return reading; }, get rules(){ return rules; }, get zones(){ return zones; }, get hands(){ return hands; }, get bodies(){ return bodies; }, get buses(){ return buses; }, station: station, lock: lock, get ready(){ return ready; }};
