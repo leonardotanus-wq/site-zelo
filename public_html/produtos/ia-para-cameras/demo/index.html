@@ -100,7 +100,7 @@ body{background:#0B0C0D;overflow-x:hidden}
 .btn.primary{background:var(--yellow);border-color:var(--yellow);color:#0B0C0D;font-weight:600}
 .bar select{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;max-width:220px}
 .bar label.btn{display:inline-flex;align-items:center}
-.bar input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.bar input[type=file]{display:none}
 .msg{margin-top:10px;font-size:13px;color:var(--muted);min-height:1.4em}
 .msg.err{color:#ff9d96}
 .read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
@@ -120,8 +120,8 @@ body{background:#0B0C0D;overflow-x:hidden}
   <div class="bar">
     <button class="btn primary" id="btnCam" type="button">Ligar câmera</button>
     <select id="camSel" aria-label="Escolher câmera" hidden></select>
-    <label class="btn" for="fileIn">Usar vídeo gravado</label>
-    <input type="file" id="fileIn" accept="video/*">
+    <button class="btn" id="btnFile" type="button">Usar vídeo gravado</button>
+    <input type="file" id="fileIn" accept="video/*" hidden tabindex="-1">
   </div>
   <div class="zbar">
     <span>DESENHAR ÁREA</span>
@@ -1080,6 +1080,7 @@ stage.querySelector('.empty').onclick = function(){ if (!stream) startCam(); };
 $('fechar').onclick = function(){ stopSource(); telaCheia(false); say('Câmera desligada.'); };
 $('btnCam').onclick = function(){ if (stream) { stopSource(); say('Câmera desligada.'); } else startCam(); };
 $('camSel').onchange = function(){ try { localStorage.setItem(CAMKEY, this.options[this.selectedIndex].textContent); } catch (e) {} startCam(this.value); };
+$('btnFile').onclick = function(){ $('fileIn').click(); };
 $('fileIn').onchange = function(){
   var f = this.files && this.files[0]; if (!f) return;
   stopSource(); audio(); blobUrl = URL.createObjectURL(f);

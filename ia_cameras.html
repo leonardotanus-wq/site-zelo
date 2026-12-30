@@ -93,7 +93,7 @@
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); }, modo = 'regras', aberto = null;
-  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'ia-para-cameras/demo/?modo=' + modo; $('palco').appendChild(aberto); }
+  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'ia-para-cameras/demo/?v=4&modo=' + modo; $('palco').appendChild(aberto); }
   /* Carrega a demonstração quando a pessoa está chegando nela, sem pesar na abertura da página. */
   if (window.IntersectionObserver) { var ob = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { ob.disconnect(); if (!aberto) abrir(); } }, {rootMargin: '250px'}); ob.observe($('palco')); } else abrir();
   document.querySelectorAll('a[href="#veja"]').forEach(function(l){ l.addEventListener('click', function(){ if (!aberto) abrir(); }); });
