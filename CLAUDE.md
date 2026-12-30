@@ -55,6 +55,7 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 ## IA para câmeras
 - `ia_cameras.html`: corpo da página `produtos/ia-para-cameras.html` (o `build.py` põe cabeçalho e rodapé). Edite ali. O cartão do catálogo, o rodapé e o formulário vêm de `IA`, em `build.py`.
 - `site/produtos/ia-para-cameras/assets/`: vídeos e capas (animações 3D ilustrativas). `site/produtos/ia-para-cameras/demo/`: a demonstração que abre dentro da página; não recebe Tag Manager nem entra no sitemap. Ao trocar um arquivo, aumente o `?v=`.
+- A IA é um extra para vender a Porta Rápida BRT: a seção na página da porta vem do campo `ia` do produto, em `data.py`, e a página da IA leva para a porta. Mantenha "conceito em desenvolvimento" e "opcional" enquanto não houver instalação real.
 - `public_html/previas/ia-para-cameras/` e `previas/zelo-visao/` só redirecionam para a página oficial.
 
 ## Fila de mídia das redes sociais

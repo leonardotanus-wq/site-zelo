@@ -241,6 +241,7 @@ def product_page(p):
     if p.get("shop"):
         acts += f'<a class="btn ghost" href="{p["shop"]}">Comprar na Loja Zelo</a>'
     b = hero(R, p["hero"], f'{p["tipo"]} · {segtxt}', p["h1"], p["lead"], name=p["name"], acts=acts, show=True,
+             extra=f'<a class="ia-chip" href="#ia">{e(p["ia"]["chip"])} →</a>' if p.get("ia") else "",
              crumb=[("Produtos", "produtos.html"), (p["name"], None)])
 
     # 1. apresentação
@@ -270,6 +271,30 @@ def product_page(p):
     r = p["reasons"]
     b += sec(f'<div class="kicker">Destaques</div><h2 class="h">{e(r["h"])}</h2><div class="reasons mt">' +
              "".join(f'<div class="reason"><div class="n">{k + 1:02d}</div><h3>{e(t)}</h3><p>{e(d)}</p></div>' for k, (t, d) in enumerate(r["items"])) + "</div>", "", "destaques")
+
+    # 3b. IA para câmeras como extra do produto (vídeos em produtos/ia-para-cameras/assets/)
+    if p.get("ia"):
+        a = p["ia"]
+        b += """<style>
+.ia-chip{display:inline-block;align-self:flex-start;width:fit-content;text-decoration:none;margin-top:4px;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;color:#fff;background:rgba(4,7,24,.45)}
+.ia-filme{margin-top:40px;border-radius:6px;overflow:hidden;background:#04071a;aspect-ratio:16/9}.ia-filme video{display:block;width:100%;height:100%;object-fit:cover}
+.ia-som{display:block;margin:14px 0 0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:600;padding:11px 20px;border-radius:4px;cursor:pointer}
+#ia .steps{margin-top:40px}
+@media (max-width:760px){.ia-filme{aspect-ratio:4/5;margin-left:-20px;margin-right:-20px;border-radius:0}}
+</style>"""
+        v = f'ia-para-cameras/assets/{a["video"]}'
+        b += sec(f'<div class="kicker">Extra opcional · IA para câmeras</div><h2 class="h">{e(a["h"])}</h2><p class="sub">{e(a["p"])}</p>'
+                 f'<div class="ia-filme"><video data-h="{v}" data-v="{v}-vertical" muted loop playsinline preload="none" aria-label="{e(a["alt"])}"></video></div><button class="ia-som" type="button">Assistir com som</button>'
+                 '<ol class="steps">' + "".join(f"<li><strong>{e(t)}</strong><span>{e(d)}</span></li>" for t, d in a["steps"]) + "</ol>"
+                 f'<div class="acts" style="margin-top:36px"><a class="btn" href="#orcamento">Pedir orçamento da porta</a><a class="btn ghost" href="ia-para-cameras.html">Experimentar a IA com a minha câmera</a></div>'
+                 f'<p class="small" style="margin-top:28px">{e(a["note"])}</p>', "dark", "ia")
+        b += """<script>
+(function(){var v=document.querySelector('.ia-filme video'),b=document.querySelector('.ia-som'),n=matchMedia('(max-width:760px)').matches?v.dataset.v:v.dataset.h,calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+v.poster=n+'.jpg?v=3';v.src=n+'.mp4?v=3';
+b.onclick=function(){if(v.muted){v.muted=false;v.currentTime=0;v.play()}else v.muted=true;b.textContent=v.muted?'Assistir com som':'Tirar o som'};
+if(calmo||!window.IntersectionObserver)v.controls=true;else new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var p=v.play();if(p)p.catch(function(){})}else v.pause()})},{threshold:.35}).observe(v)})();
+</script>
+"""
 
     # 4. design (componentes)
     if p.get("parts"):

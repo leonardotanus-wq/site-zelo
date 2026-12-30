@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=b85a72577b">
+<link rel="stylesheet" href="../assets/site.css?v=71b423074f">
 </head>
 <body>
 <a class="sr" href="#conteudo">Pular para o conteúdo</a>
@@ -44,13 +44,14 @@
 .palco iframe{display:block;width:100%;height:760px;border:0}
 .capa{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px 8px}
 .capa h3{font-size:24px;font-weight:400;max-width:560px}.capa p{color:var(--dmut);max-width:520px}
-.usos{display:grid;grid-template-columns:1fr 1fr;gap:56px 40px;margin-top:48px}
+.par{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}.par .filme{margin-top:0}
+.usos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px 32px;margin-top:48px}
 .uso h3{font-size:24px;font-weight:500;margin-top:20px}.uso p{color:#3F4347;margin-top:10px;font-size:16.5px}
 .uso .filme{margin-top:0;border:0}
 .uso .foto{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
 .regra{border-left:3px solid var(--blue);padding:2px 0 2px 14px;font-weight:600;color:var(--txt)!important}
 .lk{background:none;border:0;padding:8px 0;margin-top:6px;color:var(--blue);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-@media (max-width:900px){.topo{padding:44px 0 56px}.topo h1{font-size:38px}.topo .lead{font-size:18px}.filme{margin-top:32px}.usos{grid-template-columns:1fr;gap:44px}}
+@media (max-width:900px){.topo{padding:44px 0 56px}.topo h1{font-size:38px}.topo .lead{font-size:18px}.filme{margin-top:32px}.usos,.par{grid-template-columns:1fr;gap:44px}}
 .palco iframe.tela{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;z-index:9999;background:#000}
 @media (max-width:760px){.filme{aspect-ratio:4/5;margin-left:-20px;margin-right:-20px;border-radius:0;border:0}.palco{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0;padding:14px}}
 </style>
@@ -73,19 +74,25 @@
 <li><strong>O sistema age</strong><span>Um contato aciona a resposta: o portão, o refletor, o alto-falante ou a sirene.</span></li>
 </ol></div></section>
 
-<section class="sec dark" id="veja"><div class="wrap">
+<section class="sec dark" id="brt"><div class="wrap"><div class="par">
+<div><div class="filme"><video data-h="ia-para-cameras/assets/brt" data-v="ia-para-cameras/assets/brt-vertical" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button></div>
+<div><div class="kicker">Estações de BRT</div><h2 class="h">Porta Rápida BRT, com a IA como extra.</h2>
+<p class="sub">A porta de aço da Zelo fecha a plataforma, impede quedas na pista e resiste ao vandalismo. Com a IA, a estação também percebe quem vem pela pista: a luz acompanha, a voz avisa e a porta continua fechada.</p>
+<div class="acts" style="margin-top:28px"><a class="btn" href="porta-brt.html">Conhecer a Porta Rápida BRT</a><button class="btn ghost" type="button" id="lkBrt">Testar com a minha câmera</button></div>
+<p class="small" style="margin-top:22px">Conceito em desenvolvimento, oferecido como opcional. Animação ilustrativa.</p></div>
+</div></div></section>
+
+<section class="sec soft" id="veja"><div class="wrap">
 <div class="centro"><h2 class="h">Veja você mesmo</h2>
 <p class="sub">Configure agora, em português, com a câmera do seu computador ou celular. A imagem é analisada no seu aparelho e não é enviada para ninguém.</p></div>
-<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:#fff">Ligue a câmera e sorria.</strong> Depois toque em "joia" ou escreva a sua regra. No celular, tire do modo silencioso para ouvir a sirene.</p>
+<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:var(--txt)">Ligue a câmera e sorria.</strong> Depois toque em "joia" ou escreva a sua regra. No celular, tire do modo silencioso para ouvir a sirene.</p>
 <div class="palco" id="palco"></div>
 </div></section>
 
 <section class="sec" id="usos"><div class="wrap">
-<div class="centro"><h2 class="h">Onde usar</h2>
+<div class="centro"><h2 class="h">Onde mais usar</h2>
 <p class="sub">Em sistemas anti-invasão e de controle de acesso, para perceber a aproximação e reagir antes.</p></div>
 <div class="usos">
-<article class="uso"><div class="filme"><video data-h="ia-para-cameras/assets/brt" data-v="ia-para-cameras/assets/brt-vertical" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button>
-<h3>Estações de BRT</h3><p class="regra">Se houver pessoa na pista, siga com a luz, avise e não abra a porta.</p><p>Conceito em desenvolvimento, para trabalhar junto com a Porta Rápida BRT.</p><button class="lk" type="button" id="lkBrt">Testar o conceito com a minha câmera →</button></article>
 <article class="uso"><img class="foto" src="ia-para-cameras/assets/supermercado-aviso.jpg" alt="Imagem ilustrativa: portão fechado e aviso no alto-falante diante de um grupo grande" loading="lazy">
 <h3>Shoppings e supermercados</h3><p class="regra">Se 10 ou mais pessoas se aproximarem, feche o portão e avise.</p><p>O cliente entra normalmente. O portão só responde quando um grupo grande chega de uma vez.</p></article>
 <article class="uso"><img class="foto" src="../assets/img/zsg-condominio.jpg" alt="Zelo Smart Gate na entrada de um condomínio" loading="lazy">
@@ -145,6 +152,6 @@
 <div class="wrap redes"><h4>REDES SOCIAIS</h4><div><a href="https://www.instagram.com/zeloprotege/" target="_blank" rel="noopener me">Instagram</a><a href="https://www.facebook.com/zeloprotege/" target="_blank" rel="noopener me">Facebook</a><a href="https://www.linkedin.com/company/zelo-protege/" target="_blank" rel="noopener me">LinkedIn</a><a href="https://www.youtube.com/@zeloprotege" target="_blank" rel="noopener me">YouTube</a><a href="https://x.com/ZeloProtege" target="_blank" rel="noopener me">X</a><a href="https://www.threads.com/@zeloprotege" target="_blank" rel="noopener me">Threads</a><a href="https://br.pinterest.com/zeloequipamentos/" target="_blank" rel="noopener me">Pinterest</a></div></div>
 <div class="wrap end"><span>Zelo Equipamentos e Sistemas de Segurança Ltda. · CNPJ 10.552.522/0001-50</span><span>www.zeloprotege.com · Português · <a href="../es/index.html" lang="es" hreflang="es">Español</a></span></div></footer>
 <a class="wa" href="https://wa.me/5531973014947" target="_blank" rel="noopener">WhatsApp</a>
-<script src="../assets/search-index.js?v=b85a72577b"></script>
-<script src="../assets/site.js?v=b85a72577b"></script>
+<script src="../assets/search-index.js?v=71b423074f"></script>
+<script src="../assets/site.js?v=71b423074f"></script>
 </body></html>

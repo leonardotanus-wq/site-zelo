@@ -313,6 +313,13 @@ PRODUCTS = [
             ("Disponibilidade total (non-stop)", "Funciona com poeira, sol, chuva, em ambientes úmidos ou secos."),
             ("Motorização industrial", "Motores WEG, com torque constante, dissipação de calor superior e frenagem regular em todos os acionamentos."),
             ("Automação inteligente", "Sensores ópticos e infravermelhos bidirecionais abrem na chegada e fecham na saída dos ônibus, com sinalização visual (semáforo) e sonora.")]),
+        ia=dict(chip="Com IA como extra opcional", h="A porta que percebe quem está na pista.",
+                p="A Porta Rápida BRT já fecha a plataforma quando não há ônibus parado. Com a IA para câmeras como extra, a estação também reage a quem se aproxima pela pista, antes que a pessoa chegue à porta.",
+                video="brt", alt="Animação ilustrativa: uma pessoa caminha na pista em direção à Porta Rápida BRT, o refletor a acompanha e o alto-falante avisa que a porta não será aberta",
+                steps=[("A câmera percebe", "Uma pessoa na pista, no lado de fora da estação, dentro da área que você marcou."),
+                       ("A luz e a voz avisam", "O refletor acompanha a pessoa e o alto-falante repete: “Pessoa na pista. Não abriremos a porta.”"),
+                       ("A porta continua fechada", "Uma trava extra mantém a porta fechada até a pista ficar livre.")],
+                note="Conceito em desenvolvimento, oferecido como opcional e avaliado em cada projeto. A porta funciona normalmente sem ele. Não substitui os sensores e dispositivos de segurança do equipamento. Animação ilustrativa."),
         opts=dict(k="Fechamentos e instalação", h="Adapta-se a qualquer arquitetura existente.", cards=[
             ("brt-operacao.jpg", "Ilustração da porta em operação junto ao ônibus", "Em operação", "Funcionamento", "A porta abre na chegada do ônibus e fecha na saída, de forma automática."),
             ("brt-portas.jpg", "Portas bipartidas em montagem na fábrica", "Porta bipartida em 2 folhas", "Construção", "Perfis e estrutura de aço, fechamento em policarbonato compacto transparente de cerca de 4 mm e sistema antiesmagamento.")],
@@ -539,6 +546,7 @@ _FAQ_COMPRADOR = {
         ("Para que serve a porta de plataforma em uma estação de BRT?", "Para fechar a plataforma quando não há ônibus parado. Ela impede quedas de passageiros na pista, controla a evasão de tarifas e resiste ao vandalismo."),
         ("Dá para instalar a Porta Rápida BRT em estações já construídas?", "Sim. Ela foi projetada para instalação em estações já construídas, sem necessidade de grandes reformas estruturais."),
         ("Como a porta sabe que o ônibus chegou?", "Sensores ópticos e infravermelhos bidirecionais abrem a porta na chegada e fecham na saída dos ônibus, com sinalização visual (semáforo) e sonora."),
+        ("A Porta Rápida BRT pode trabalhar com câmeras com IA?", "Pode, como opcional avaliado em cada projeto. A câmera percebe uma pessoa na pista, o refletor a acompanha, o alto-falante avisa e uma trava extra mantém a porta fechada. É um conceito em desenvolvimento: a porta funciona normalmente sem ele, e ele não substitui os sensores do equipamento."),
     ],
     "zelo-mobi": [
         ("Como controlar o acesso de pedestres com clausura?", "Com duas portas em sequência. A primeira porta abre, a pessoa entra no espaço intermediário, o sistema valida (por câmera, biometria, documento ou interfone), verifica se não entrou mais ninguém e só então a segunda porta libera o acesso. O Zelo Mobi faz isso com portas de abertura vertical."),
