@@ -78,14 +78,14 @@
 <div><div class="filme"><video data-h="ia-para-cameras/assets/brt" data-v="ia-para-cameras/assets/brt-vertical" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button></div>
 <div><div class="kicker">Estações de BRT</div><h2 class="h">Porta Rápida BRT, com a IA como extra.</h2>
 <p class="sub">A porta de aço da Zelo fecha a plataforma, impede quedas na pista e resiste ao vandalismo. Com a IA, a estação também percebe quem vem pela pista: a luz acompanha, a voz avisa e a porta continua fechada.</p>
-<div class="acts" style="margin-top:28px"><a class="btn" href="porta-brt.html">Conhecer a Porta Rápida BRT</a><button class="btn ghost" type="button" id="lkBrt">Testar com a minha câmera</button></div>
+<div class="acts" style="margin-top:28px"><a class="btn" href="porta-brt.html">Conhecer a Porta Rápida BRT</a><a class="btn ghost" href="#veja">Testar a IA com a minha câmera</a></div>
 <p class="small" style="margin-top:22px">Conceito em desenvolvimento, oferecido como opcional. Animação ilustrativa.</p></div>
 </div></div></section>
 
 <section class="sec soft" id="veja"><div class="wrap">
 <div class="centro"><h2 class="h">Veja você mesmo</h2>
 <p class="sub">Configure agora, em português, com a câmera do seu computador ou celular. A imagem é analisada no seu aparelho e não é enviada para ninguém.</p></div>
-<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:var(--txt)">Ligue a câmera e sorria.</strong> Depois toque em "joia" ou escreva a sua regra. No celular, tire do modo silencioso para ouvir a sirene.</p>
+<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:var(--txt)">Ligue a câmera, sorria e depois mostre 2 dedos.</strong> É o mesmo princípio usado na pista do BRT: a câmera percebe e o sistema responde na hora. No celular, tire do modo silencioso para ouvir a sirene.</p>
 <div class="palco" id="palco"></div>
 </div></section>
 
@@ -121,12 +121,11 @@
 </form></div></div></section>
 <script>
 (function(){
-  var $ = function(i){ return document.getElementById(i); }, modo = 'regras', aberto = null;
-  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'ia-para-cameras/demo/?v=4&modo=' + modo; $('palco').appendChild(aberto); }
+  var $ = function(i){ return document.getElementById(i); }, aberto = null;
+  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'ia-para-cameras/demo/?v=5&modo=regras'; $('palco').appendChild(aberto); }
   /* Carrega a demonstração quando a pessoa está chegando nela, sem pesar na abertura da página. */
   if (window.IntersectionObserver) { var ob = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { ob.disconnect(); if (!aberto) abrir(); } }, {rootMargin: '250px'}); ob.observe($('palco')); } else abrir();
   document.querySelectorAll('a[href="#veja"]').forEach(function(l){ l.addEventListener('click', function(){ if (!aberto) abrir(); }); });
-  $('lkBrt').onclick = function(){ modo = 'brt'; $('dica').textContent = 'Deixe a câmera afastada, para ver a pessoa inteira. Depois desenhe a pista e a porta sobre a imagem.'; abrir(); $('veja').scrollIntoView(); };
   addEventListener('message', function(e){ if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && 'zeloTela' in e.data) { aberto.classList.toggle('tela', !!e.data.zeloTela); document.documentElement.style.overflow = e.data.zeloTela ? 'hidden' : ''; if (!e.data.zeloTela) $('palco').scrollIntoView({block: 'center'}); }
     else if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && e.data.zeloVisao && !aberto.classList.contains('tela')) aberto.style.height = Math.max(420, e.data.zeloVisao + 4) + 'px'; });
   var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, vs = [].slice.call(document.querySelectorAll('.filme video'));

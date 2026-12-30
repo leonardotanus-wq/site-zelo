@@ -30,6 +30,7 @@ body{background:#0B0C0D;overflow-x:hidden}
 .cheia .bar,.cheia .zlist,.cheia .log,.cheia .foot,.cheia .chips+.perr:empty{display:none!important}
 .stage .empty{cursor:pointer}
 .cheia .msg{position:fixed;left:10px;right:10px;top:62px;margin:0;z-index:7;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.m-regras.cheia .msg{left:50%;right:auto;top:auto;bottom:226px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);padding:11px 18px;border-radius:8px;background:rgba(5,7,12,.82);font-size:19px;line-height:1.25;font-weight:700;text-align:center;text-shadow:none}.m-regras.cheia .msg:empty{display:none}
 .m-regras.cheia .stage{position:fixed;inset:0;border:0;border-radius:0!important;aspect-ratio:auto}
 .m-regras.cheia .stage video,.m-regras.cheia .stage #overlay{object-fit:cover}
 .m-regras.cheia .zbar{position:fixed;right:10px;top:92px;margin:0;z-index:7;flex-direction:column;align-items:flex-end}.m-regras.cheia .zbar>span{display:none}.m-regras.cheia .zbar .btn:not(.primary){background:rgba(11,12,13,.7)}
@@ -808,6 +809,8 @@ async function loadHands(){
 function readHands(vw, vh){
   var pula = alterna() && tick % 2 === 0; if (!pula) hands = [];
   if (station.on || !rules.some(isHandRule)) { $('rHand').textContent = '-'; return; }
+  /* As mãos entram logo depois do rosto, para o sorriso responder primeiro. */
+  if (handState !== 'ready' && performance.now() - ligouEm < 2500) { $('rHand').textContent = 'carregando'; return; }
   if (handState !== 'ready') { loadHands(); $('rHand').textContent = handState === 'error' ? 'indisponível' : 'carregando'; return; }
   if (!pula) { var res = handAI.recognizeForVideo(video, performance.now());
   hands = res.landmarks.map(function(L, i){
@@ -928,7 +931,7 @@ function test(rule){
 }
 
 /* ---------- Regras e disparos ---------- */
-var seq = 0, KEY = 'zelo-visao-regras-v1' + (/modo=brt/.test(location.search) ? '-brt' : '');
+var seq = 0, KEY = 'zelo-visao-regras-v2' + (/modo=brt/.test(location.search) ? '-brt' : '');
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(rules.map(pack))); } catch (e) {} }
 function pack(r){ return {text: r.text, zone: r.zone}; }
 function addRule(text, quiet, zone){
@@ -1039,7 +1042,15 @@ function stopSource(){
   $('btnCam').textContent = 'Ligar câmera';
   ['rCount', 'rExpr', 'rShirt', 'rHand'].forEach(function(i){ $(i).textContent = '-'; });
 }
-function go(){ running = true; if (window.__baixar && !/modo=brt/.test(location.search)) setTimeout(function(){ window.__baixar('gesture_recognizer.task').catch(function(){}); }, 4000); stage.classList.add('live'); telaCheia(true); stationInfo(); drawZones(); loop(); }
+var ligouEm = 0, passo = 0;
+/* Roteiro do teste: sorriso, dedos, regra própria. */
+setInterval(function(){
+  if (!running || !ready || /modo=brt/.test(location.search)) return;
+  var on = function(re){ return rules.some(function(r){ return r.active && re.test(r.text); }); };
+  if (passo === 0 && on(/sorri/i)) { passo = 1; say('Agora mostre 2 dedos.'); }
+  if (passo <= 1 && on(/dedos/i)) { passo = 2; say('Agora escreva a sua regra.'); }
+}, 200);
+function go(){ running = true; ligouEm = performance.now(); passo = 0; if (window.__baixar && !/modo=brt/.test(location.search)) setTimeout(function(){ window.__baixar('gesture_recognizer.task').catch(function(){}); }, 300); stage.classList.add('live'); telaCheia(true); stationInfo(); drawZones(); loop(); }
 var VIRTUAL = /immersed|transcreen|virtual|\bobs\b|snap camera|manycam|droidcam|iriun|epoccam|\bndi\b|xsplit/i, CAMKEY = 'zelo-visao-camera-v1' + (/modo=brt/.test(location.search) ? '-brt' : ''), triedReal = false;
 async function cameras(){ try { return (await navigator.mediaDevices.enumerateDevices()).filter(function(d){ return d.kind === 'videoinput' && d.deviceId; }); } catch (e) { return []; } }
 async function startCam(deviceId, auto){
@@ -1101,7 +1112,7 @@ async function loop(){
 }
 
 /* ---------- Início ---------- */
-var EXAMPLES = ['Se eu sorrir, toca a sirene', 'Se eu fizer joia com a mão, toca a sirene', 'Se eu mostrar 3 dedos, apita', 'Se eu estiver com camisa amarela, pisca a tela', 'Se aparecer algo amarelo dentro do quadrado, toca a sirene', 'Se alguém entrar na área, fala "área restrita"', 'Se aparecerem 2 ou mais pessoas, fala "área restrita"', 'Se eu mostrar algo vermelho, apita', 'Se não tiver ninguém por 5 segundos, toca a sirene', 'Se eu ficar surpreso, apita'];
+var EXAMPLES = ['Se eu sorrir, toca a sirene', 'Se eu mostrar 2 dedos, apita', 'Se eu fizer joia com a mão, toca a sirene', 'Se eu mostrar 3 dedos, apita', 'Se eu estiver com camisa amarela, pisca a tela', 'Se aparecer algo amarelo dentro do quadrado, toca a sirene', 'Se alguém entrar na área, fala "área restrita"', 'Se aparecerem 2 ou mais pessoas, fala "área restrita"', 'Se eu mostrar algo vermelho, apita', 'Se não tiver ninguém por 5 segundos, toca a sirene', 'Se eu ficar surpreso, apita'];
 EXAMPLES.filter(function(t){ return !/ninguém|surpreso|área|2 ou mais/.test(t); }).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function(){ audio(); var ok = !rules.some(function(q){ return q.text === t; }) && addRule(t); if (ok === 'zone') { $('ruleIn').value = t; $('perr').textContent = 'Desenhe um quadrado sobre a imagem e clique em Criar.'; } else $('perr').textContent = ''; }; $('chips').appendChild(b); });
 $('form').addEventListener('submit', function(ev){
   ev.preventDefault(); audio();
@@ -1120,7 +1131,7 @@ function start(d){
   loadStation(sd || (d && d.station)); setStage(0); stationInfo();
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (!Array.isArray(saved)) saved = d && Array.isArray(d.rules) ? d.rules : null;
-  (saved || ['Se eu sorrir, toca a sirene']).forEach(function(t){ typeof t === 'string' ? addRule(t, true) : t && t.text && addRule(String(t.text), true, t.zone); });
+  (saved || ['Se eu sorrir, toca a sirene', 'Se eu mostrar 2 dedos, apita']).forEach(function(t){ typeof t === 'string' ? addRule(t, true) : t && t.text && addRule(String(t.text), true, t.zone); });
   renderRules();
   var hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function(){ return {rules: rules.map(pack), zones: zones, station: stationData()}; });

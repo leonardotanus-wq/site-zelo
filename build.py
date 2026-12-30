@@ -286,7 +286,7 @@ def product_page(p):
         b += sec(f'<div class="kicker">Extra opcional · IA para câmeras</div><h2 class="h">{e(a["h"])}</h2><p class="sub">{e(a["p"])}</p>'
                  f'<div class="ia-filme"><video data-h="{v}" data-v="{v}-vertical" muted loop playsinline preload="none" aria-label="{e(a["alt"])}"></video></div><button class="ia-som" type="button">Assistir com som</button>'
                  '<ol class="steps">' + "".join(f"<li><strong>{e(t)}</strong><span>{e(d)}</span></li>" for t, d in a["steps"]) + "</ol>"
-                 f'<div class="acts" style="margin-top:36px"><a class="btn" href="#orcamento">Pedir orçamento da porta</a><a class="btn ghost" href="ia-para-cameras.html">Experimentar a IA com a minha câmera</a></div>'
+                 f'<div class="acts" style="margin-top:36px"><a class="btn" href="#orcamento">Pedir orçamento da porta</a><a class="btn ghost" href="ia-para-cameras.html#veja">Experimentar a IA com a minha câmera</a></div>'
                  f'<p class="small" style="margin-top:28px">{e(a["note"])}</p>', "dark", "ia")
         b += """<script>
 (function(){var v=document.querySelector('.ia-filme video'),b=document.querySelector('.ia-som'),n=matchMedia('(max-width:760px)').matches?v.dataset.v:v.dataset.h,calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
