@@ -23,6 +23,7 @@ for r,_,fs in os.walk('public_html'):
         if not f.endswith('.html'): continue
         p=os.path.join(r,f); rel=os.path.relpath(p,'public_html').replace(os.sep,'/')
         if rel.startswith('previas/'): continue
+        if rel=='produtos/ia-para-cameras/demo/index.html': continue  # abre dentro da pagina do produto: sem Tag Manager, fora do sitemap, com a sua propria noindex
         s=open(p,encoding='utf-8').read()
         url=B if rel=='index.html' else (B+rel[:-len('index.html')] if rel.endswith('/index.html') else B+rel)
         mo=re.search(r'<!--og:(.*?)-->',s); ogimg=(mo.group(1) if mo and mo.group(1) else B+'assets/img/zsg-condominio.jpg')

@@ -52,6 +52,11 @@ Acrescente em `reescritas.json`: `"<slug existente>": {"titulo", "titulo_curto",
 - A seção "Modelo 3D" de `produtos/smart-gate.html` vem do campo `m3d` em `data.py`. Ao trocar um arquivo de `assets/`, aumente o `?v=` no `index.html` dela.
 - `public_html/previas/smart-gate-ra/` só redireciona para esse endereço.
 
+## IA para câmeras
+- `ia_cameras.html`: corpo da página `produtos/ia-para-cameras.html` (o `build.py` põe cabeçalho e rodapé). Edite ali. O cartão do catálogo, o rodapé e o formulário vêm de `IA`, em `build.py`.
+- `site/produtos/ia-para-cameras/assets/`: vídeos e capas (animações 3D ilustrativas). `site/produtos/ia-para-cameras/demo/`: a demonstração que abre dentro da página; não recebe Tag Manager nem entra no sitemap. Ao trocar um arquivo, aumente o `?v=`.
+- `public_html/previas/ia-para-cameras/` e `previas/zelo-visao/` só redirecionam para a página oficial.
+
 ## Fila de mídia das redes sociais
 - `public_html/assets/fila/`: fotos e vídeos reais aguardando publicação no perfil do Google e no YouTube. É a única pasta de `public_html/` que não é gerada: o `postprocess.py` a preserva. Fica pública em `https://zeloprotege.com/assets/fila/<arquivo>` (fora do Google pelo `robots.txt`), que é o endereço usado pelo Metricool.
 - `filas/google.csv` e `filas/youtube.csv`: a ordem da fila e o registro do que já foi publicado. As rotinas agendadas atualizam a coluna `situacao` e fazem o commit.

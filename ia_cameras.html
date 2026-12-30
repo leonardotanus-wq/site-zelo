@@ -1,0 +1,105 @@
+<style>
+.topo .crumb{text-align:center;margin-bottom:26px}
+.topo{background:linear-gradient(180deg,#0B0C0D,#060B22 70%,#0B1F55);color:#fff;padding:72px 0 84px}
+.topo .cab{max-width:760px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
+.topo h1{font-size:56px;font-weight:300;line-height:1.1;letter-spacing:.01em}
+.topo .lead{font-size:20px;color:#D6D8DC;max-width:600px}
+.topo .acts{justify-content:center}
+.filme{position:relative;margin-top:48px;border-radius:6px;overflow:hidden;background:#04071a;aspect-ratio:16/9;border:1px solid rgba(255,255,255,.14)}
+.filme video{display:block;width:100%;height:100%;object-fit:cover}
+.som{display:block;margin:14px auto 0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:600;padding:11px 20px;border-radius:4px;cursor:pointer}
+.uso .som{margin:12px 0 0;border-color:var(--blue);color:var(--blue)}
+.centro{max-width:760px;margin:0 auto;text-align:center}.centro .h,.centro .sub{margin-left:auto;margin-right:auto}
+.steps.mt{margin-top:48px}
+.palco{min-height:420px;margin-top:28px;border:1px solid var(--dline);background:#0B0C0D;padding:20px;border-radius:4px}
+.palco iframe{display:block;width:100%;height:760px;border:0}
+.capa{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px 8px}
+.capa h3{font-size:24px;font-weight:400;max-width:560px}.capa p{color:var(--dmut);max-width:520px}
+.usos{display:grid;grid-template-columns:1fr 1fr;gap:56px 40px;margin-top:48px}
+.uso h3{font-size:24px;font-weight:500;margin-top:20px}.uso p{color:#3F4347;margin-top:10px;font-size:16.5px}
+.uso .filme{margin-top:0;border:0}
+.uso .foto{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.regra{border-left:3px solid var(--blue);padding:2px 0 2px 14px;font-weight:600;color:var(--txt)!important}
+.lk{background:none;border:0;padding:8px 0;margin-top:6px;color:var(--blue);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media (max-width:900px){.topo{padding:44px 0 56px}.topo h1{font-size:38px}.topo .lead{font-size:18px}.filme{margin-top:32px}.usos{grid-template-columns:1fr;gap:44px}}
+.palco iframe.tela{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;z-index:9999;background:#000}
+@media (max-width:760px){.filme{aspect-ratio:4/5;margin-left:-20px;margin-right:-20px;border-radius:0;border:0}.palco{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0;padding:14px}}
+</style>
+<section class="topo"><div class="wrap">
+<nav class="crumb" aria-label="Você está em"><a href="../produtos.html">Produtos</a> / IA para câmeras</nav>
+<div class="cab">
+<h1>IA para câmeras Zelo</h1>
+<p class="lead">Você escreve em português o que a câmera deve observar. O sistema responde com luz, voz, sirene ou com o portão.</p>
+<div class="acts"><a class="btn" href="#veja">Veja você mesmo</a><a class="btn ghost" href="#entenda">Entenda como funciona</a></div>
+</div>
+<div class="filme"><video data-h="ia-para-cameras/assets/supermercado" data-v="ia-para-cameras/assets/supermercado-vertical" autoplay muted loop playsinline aria-label="Animação ilustrativa: o portão de um supermercado está aberto, uma pessoa entra e nada acontece; quando um grupo de mais de 10 pessoas se aproxima, a câmera percebe, o portão fecha e o alto-falante avisa"></video></div><button class="som" type="button" data-som>Assistir com som</button>
+</div></section>
+
+<section class="sec" id="entenda"><div class="wrap">
+<div class="centro"><h2 class="h">Entenda como funciona</h2>
+<p class="sub">A câmera de segurança comum só grava. Com a IA, ela entende o que está na imagem e avisa o equipamento certo na hora.</p></div>
+<ol class="steps mt">
+<li><strong>Você escreve</strong><span>"Se 10 ou mais pessoas se aproximarem, feche o portão e avise." É essa frase que configura o sistema.</span></li>
+<li><strong>A câmera vê</strong><span>A IA analisa a imagem no próprio local e percebe quando a situação acontece na área que você marcou.</span></li>
+<li><strong>O sistema age</strong><span>Um contato aciona a resposta: o portão, o refletor, o alto-falante ou a sirene.</span></li>
+</ol></div></section>
+
+<section class="sec dark" id="veja"><div class="wrap">
+<div class="centro"><h2 class="h">Veja você mesmo</h2>
+<p class="sub">Configure agora, em português, com a câmera do seu computador ou celular. A imagem é analisada no seu aparelho e não é enviada para ninguém.</p></div>
+<p class="sub" id="dica" style="margin:26px auto 0;text-align:center"><strong style="color:#fff">Ligue a câmera e sorria.</strong> Depois toque em "joia" ou escreva a sua regra. No celular, tire do modo silencioso para ouvir a sirene.</p>
+<div class="palco" id="palco"></div>
+</div></section>
+
+<section class="sec" id="usos"><div class="wrap">
+<div class="centro"><h2 class="h">Onde usar</h2>
+<p class="sub">Em sistemas anti-invasão e de controle de acesso, para perceber a aproximação e reagir antes.</p></div>
+<div class="usos">
+<article class="uso"><div class="filme"><video data-h="ia-para-cameras/assets/brt" data-v="ia-para-cameras/assets/brt-vertical" muted loop playsinline preload="none" data-ver aria-label="Animação ilustrativa: uma pessoa caminha na pista do BRT em direção à porta da estação, o refletor a acompanha, o alto-falante repete que a porta não será aberta"></video></div><button class="som" type="button" data-som>Assistir com som</button>
+<h3>Estações de BRT</h3><p class="regra">Se houver pessoa na pista, siga com a luz, avise e não abra a porta.</p><p>Conceito em desenvolvimento, para trabalhar junto com a Porta Rápida BRT.</p><button class="lk" type="button" id="lkBrt">Testar o conceito com a minha câmera →</button></article>
+<article class="uso"><img class="foto" src="ia-para-cameras/assets/supermercado-aviso.jpg" alt="Imagem ilustrativa: portão fechado e aviso no alto-falante diante de um grupo grande" loading="lazy">
+<h3>Shoppings e supermercados</h3><p class="regra">Se 10 ou mais pessoas se aproximarem, feche o portão e avise.</p><p>O cliente entra normalmente. O portão só responde quando um grupo grande chega de uma vez.</p></article>
+<article class="uso"><img class="foto" src="../assets/img/zsg-condominio.jpg" alt="Zelo Smart Gate na entrada de um condomínio" loading="lazy">
+<h3>Condomínios</h3><p class="regra">Se alguém entrar a pé pela garagem, avise a portaria.</p><p>A portaria recebe o aviso no momento em que acontece.</p></article>
+<article class="uso"><img class="foto" src="../assets/img/ind-hero.jpg" alt="Corredor de indústria com portas rápidas Zelo" loading="lazy">
+<h3>Indústrias</h3><p class="regra">Se houver pessoa na área das empilhadeiras, acione o sinal.</p><p>Uma sinalização que só liga quando há alguém no lugar errado.</p></article>
+</div>
+<p class="small" style="margin-top:36px">Animações ilustrativas. Projetos sob consulta: cada regra é avaliada, desenvolvida e testada no local. Não substitui os sensores e dispositivos de segurança do equipamento.</p>
+</div></section>
+
+<section class="sec soft" id="duvidas"><div class="wrap"><div class="faq" style="margin:0 auto">
+<details><summary>Funciona com as câmeras que já tenho?</summary><p>Em muitos casos, sim. A câmera precisa liberar o vídeo na rede local. A Zelo confirma o modelo e a posição na avaliação do projeto.</p></details>
+<details><summary>A câmera identifica quem é a pessoa?</summary><p>Não. Ela percebe situações, como presença, posição e gestos. Não reconhece pessoas pelo rosto.</p></details>
+</div></div></section>
+
+<section class="sec dark" id="contato"><div class="wrap"><div class="g2 top">
+<div><h2 class="h">Conte o que a sua câmera precisa ver.</h2><div class="rule" style="margin:22px 0"></div>
+<p class="sub">Descreva com as suas palavras. É assim que a regra começa.</p>
+<p class="alt" style="margin-top:22px">Prefere falar direto? (31) 2127-3310 · <a href="https://wa.me/5531973014947" target="_blank" rel="noopener">WhatsApp (31) 9 7301-4947</a></p></div>
+<form class="form" data-wa="Interesse em IA para câmeras pelo site Zelo">
+<div class="f full"><label for="v-regra">O que a câmera deve observar e o que deve acontecer</label><textarea id="v-regra" placeholder="ex.: se alguém entrar pela doca, avise a portaria" required></textarea></div>
+<div class="f"><label for="v-nome">Nome</label><input id="v-nome" type="text" autocomplete="name" required></div>
+<div class="f"><label for="v-cidade">Cidade e UF</label><input id="v-cidade" type="text" autocomplete="address-level2"></div>
+<div class="f full"><label for="v-zap">WhatsApp ou telefone</label><input id="v-zap" type="tel" autocomplete="tel" required></div>
+<button class="btn full" type="submit">Enviar pelo WhatsApp</button>
+</form></div></div></section>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); }, modo = 'regras', aberto = null;
+  function abrir(){ if (aberto) aberto.remove(); aberto = document.createElement('iframe'); aberto.title = 'Demonstração da IA para câmeras Zelo'; aberto.allow = 'camera; autoplay'; aberto.src = 'ia-para-cameras/demo/?modo=' + modo; $('palco').appendChild(aberto); }
+  /* Carrega a demonstração quando a pessoa está chegando nela, sem pesar na abertura da página. */
+  if (window.IntersectionObserver) { var ob = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { ob.disconnect(); if (!aberto) abrir(); } }, {rootMargin: '250px'}); ob.observe($('palco')); } else abrir();
+  document.querySelectorAll('a[href="#veja"]').forEach(function(l){ l.addEventListener('click', function(){ if (!aberto) abrir(); }); });
+  $('lkBrt').onclick = function(){ modo = 'brt'; $('dica').textContent = 'Deixe a câmera afastada, para ver a pessoa inteira. Depois desenhe a pista e a porta sobre a imagem.'; abrir(); $('veja').scrollIntoView(); };
+  addEventListener('message', function(e){ if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && 'zeloTela' in e.data) { aberto.classList.toggle('tela', !!e.data.zeloTela); document.documentElement.style.overflow = e.data.zeloTela ? 'hidden' : ''; if (!e.data.zeloTela) $('palco').scrollIntoView({block: 'center'}); }
+    else if (e.origin === location.origin && aberto && e.source === aberto.contentWindow && e.data && e.data.zeloVisao && !aberto.classList.contains('tela')) aberto.style.height = Math.max(420, e.data.zeloVisao + 4) + 'px'; });
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, vs = [].slice.call(document.querySelectorAll('.filme video'));
+  /* Celular recebe o vídeo vertical, de borda a borda; telas maiores, o horizontal. */
+  var fino = matchMedia('(max-width:760px)').matches; vs.forEach(function(v){ var n = fino ? v.dataset.v : v.dataset.h; v.poster = n + '.jpg?v=3'; v.src = n + '.mp4?v=3'; });
+  function rotulo(v){ v.parentNode.nextElementSibling.textContent = v.muted ? 'Assistir com som' : 'Tirar o som'; }
+  document.querySelectorAll('[data-som]').forEach(function(b){ var v = b.previousElementSibling.querySelector('video'); b.onclick = function(){ if (v.muted) { vs.forEach(function(o){ o.muted = true; rotulo(o); }); v.muted = false; v.currentTime = 0; v.play(); } else v.muted = true; rotulo(v); }; });
+  if (calmo) vs.forEach(function(v){ v.autoplay = false; v.pause(); v.controls = true; });
+  else if (window.IntersectionObserver) { var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target; if (e.isIntersecting) { var p = v.play(); if (p) p.catch(function(){}); } else v.pause(); }); }, {threshold: .35}); vs.forEach(function(v){ io.observe(v); }); }
+})();
+</script>
+<!--og:https://zeloprotege.com/produtos/ia-para-cameras/assets/supermercado.jpg-->

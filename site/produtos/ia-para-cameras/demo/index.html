@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA para câmeras Zelo: demonstração</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0C0D;--panel:#17181A;--panel2:#202123;--line:#34363A;--text:#F2F2F0;--muted:#A3A6AB;--yellow:#FFD400;--blue:#5C8DF0;--red:#FF4438;--green:#3DD68C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+body{background:#0B0C0D;overflow-x:hidden}
+.top{border:0!important;padding:0 0 12px!important;justify-content:flex-start!important}.top>div:first-child{display:none}
+.wrap{padding:0!important;max-width:none!important}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)!important}}
+.btn,.newrule input,.bar select,.stage{border-radius:4px!important}
+.btn.primary{background:#1A52C9!important;border-color:#1A52C9!important;color:#fff!important}
+.m-regras .st{display:none}
+.m-brt .panel>*:not(.st):not(.log):not(.foot):not(style),.m-brt .read{display:none!important}
+.m-brt .st{border:0;padding:0;background:none}
+#fechar{display:none}
+.cheia,.cheia body{height:100%;overflow:hidden}
+.cheia #fechar{display:block;position:fixed;right:10px;top:10px;z-index:9;background:rgba(11,12,13,.78);border-color:rgba(255,255,255,.5);font-weight:600}
+.cheia .top{position:fixed;left:10px;top:10px;z-index:8;padding:0!important}.cheia .relay{background:rgba(11,12,13,.78);padding:11px 14px}.cheia .relay.on{background:#c62a20}
+.cheia .bar,.cheia .zlist,.cheia .log,.cheia .foot,.cheia .chips+.perr:empty{display:none!important}
+.stage .empty{cursor:pointer}
+.cheia .msg{position:fixed;left:10px;right:10px;top:62px;margin:0;z-index:7;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.m-regras.cheia .stage{position:fixed;inset:0;border:0;border-radius:0!important;aspect-ratio:auto}
+.m-regras.cheia .stage video,.m-regras.cheia .stage #overlay{object-fit:cover}
+.m-regras.cheia .zbar{position:fixed;right:10px;top:92px;margin:0;z-index:7;flex-direction:column;align-items:flex-end}.m-regras.cheia .zbar>span{display:none}.m-regras.cheia .zbar .btn:not(.primary){background:rgba(11,12,13,.7)}
+.m-regras.cheia .read{position:fixed;left:10px;top:92px;margin:0;z-index:7;display:flex;flex-direction:column;gap:6px}.m-regras.cheia .read div{background:rgba(11,12,13,.7);padding:7px 11px;border:0}.m-regras.cheia .read div:nth-child(1),.m-regras.cheia .read div:nth-child(3){display:none}
+.m-regras.cheia .panel{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:34px 12px 14px;background:linear-gradient(transparent,rgba(5,7,12,.9) 24%);display:flex;flex-direction:column;gap:9px}
+.m-regras.cheia .panel h2,.m-regras.cheia .panel .hint,.m-regras.cheia .rules .und{display:none}
+.m-regras.cheia .rules{order:1;margin:0;max-height:112px;overflow:auto;flex-direction:column-reverse;gap:6px}.m-regras.cheia .rules li{background:rgba(23,24,26,.86);padding:9px 11px}.m-regras.cheia .rules li.hot{background:#c62a20}
+.m-regras.cheia .chips{order:2;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.m-regras.cheia .chips button{flex:none;color:#fff;background:rgba(11,12,13,.7);border-color:rgba(255,255,255,.35);padding:9px 13px;font-size:13.5px}
+.m-regras.cheia .perr{order:3;margin:0}.m-regras.cheia .newrule{order:4}.m-regras.cheia .newrule input{font-size:16px}
+.m-brt.cheia .stage{position:fixed;left:0;right:0;top:0;height:56dvh;border:0;border-radius:0!important;aspect-ratio:auto}
+.m-brt.cheia .zbar{position:fixed;right:10px;top:92px;margin:0;z-index:7;flex-direction:column;align-items:flex-end}.m-brt.cheia .zbar>span,.m-brt.cheia #zRect,.m-brt.cheia #zPoly{display:none}
+.m-brt.cheia .panel{position:fixed;left:0;right:0;top:56dvh;bottom:0;overflow:auto;padding:14px 12px;background:#0B0C0D}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{font-size:11px;letter-spacing:.18em;font-weight:600;color:var(--muted)}
+.brand b{display:block;width:28px;height:2px;background:var(--yellow);margin-bottom:8px}
+.top h1{margin:2px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.relay{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;font-weight:600;letter-spacing:.08em;white-space:nowrap}
+.relay i{width:12px;height:12px;border-radius:50%;background:#55585d;flex:none}
+.relay span{color:var(--muted)}
+.relay.on{border-color:var(--red);background:#2a1211}
+.relay.on i{background:var(--red);box-shadow:0 0 12px var(--red)}
+.relay.on span{color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+</style>
+<header class="top">
+  <div>
+    <div class="brand"><b></b>ZELO EQUIPAMENTOS</div>
+    <h1>Regras de câmera com IA</h1>
+  </div>
+  <div class="pills">
+  <div class="relay" id="lockPill" role="status" aria-live="polite" hidden><i></i>PORTAS <span id="lockTxt">LIBERADAS</span></div>
+  <div class="relay" id="relay" role="status" aria-live="polite"><i></i>CONTATO SECO <span id="relayTxt">ABERTO</span></div>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;padding:14px;gap:14px}}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.mirror video,.stage.mirror #overlay{transform:scaleX(-1)}
+.stage #zones{display:none;touch-action:pan-y}
+.stage.live #zones{display:block}
+.stage.draw #zones{cursor:crosshair;touch-action:none}
+.zbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.zbar>span{font-size:11px;letter-spacing:.08em;font-weight:600;color:var(--muted);margin-right:4px}
+.btn[aria-pressed=true]{border-color:var(--yellow);color:var(--yellow)}
+.zlist{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+.zlist li{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+.zlist input{width:120px;background:transparent;border:0;border-bottom:1px dashed #55585d;padding:3px 0}
+[hidden]{display:none!important}
+.stage .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted)}
+.stage .empty strong{color:var(--text);font-size:16px;font-weight:600}
+.stage.live .empty{display:none}
+.stage::after{content:"";position:absolute;inset:0;border:0 solid var(--red);pointer-events:none;border-radius:13px}
+.stage.alarm::after{border-width:6px}
+.stage.flash::after{border-width:10px;background:rgba(255,68,56,.28);animation:fl .5s steps(2,end) infinite}
+@keyframes fl{50%{background:rgba(255,68,56,0);border-color:var(--yellow)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:500}
+.btn:hover{border-color:#55585d}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#0B0C0D;font-weight:600}
+.bar select{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;max-width:220px}
+.bar label.btn{display:inline-flex;align-items:center}
+.bar input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.msg{margin-top:10px;font-size:13px;color:var(--muted);min-height:1.4em}
+.msg.err{color:#ff9d96}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.read small{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.read b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<button class="btn" id="fechar" type="button">Fechar</button>
+<main class="wrap">
+<section aria-label="Câmera">
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <canvas id="zones" aria-label="Áreas desenhadas sobre a imagem"></canvas>
+    <div class="empty"><strong>Câmera desligada</strong><span>Toque aqui para ligar a câmera.</span></div>
+  </div>
+  <div class="bar">
+    <button class="btn primary" id="btnCam" type="button">Ligar câmera</button>
+    <select id="camSel" aria-label="Escolher câmera" hidden></select>
+    <label class="btn" for="fileIn">Usar vídeo gravado</label>
+    <input type="file" id="fileIn" accept="video/*">
+  </div>
+  <div class="zbar">
+    <span>DESENHAR ÁREA</span>
+    <button class="btn" id="zRect" type="button" aria-pressed="false">Quadrado</button>
+    <button class="btn" id="zPoly" type="button" aria-pressed="false">Forma livre</button>
+    <button class="btn" id="zUndo" type="button" hidden>Desfazer ponto</button>
+    <button class="btn primary" id="zDone" type="button" hidden>Concluir forma</button>
+    <button class="btn" id="zCancel" type="button" hidden>Cancelar</button>
+  </div>
+  <ul class="zlist" id="zlist" aria-label="Áreas criadas"></ul>
+  <div class="msg" id="msg" role="status">Carregando a IA...</div>
+  <div class="read" aria-label="O que a IA está vendo">
+    <div><small>PESSOAS</small><b id="rCount">-</b></div>
+    <div><small>EXPRESSÃO</small><b id="rExpr">-</b></div>
+    <div><small>ROUPA</small><b id="rShirt">-</b></div>
+    <div><small>MÃO</small><b id="rHand">-</b></div>
+  </div>
+</section>
+
+<style>
+.panel h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.panel p.hint{margin:0 0 10px;color:var(--muted);font-size:13px}
+.newrule{display:flex;gap:8px}
+.newrule input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.newrule input::placeholder{color:#74777c}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--muted)}
+.chips button:hover{color:var(--text);border-color:#55585d}
+.perr{color:#ff9d96;font-size:13px;min-height:1.4em;margin:6px 0}
+.rules{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rules li{background:var(--panel);border:1px solid var(--line);border-left:3px solid #55585d;border-radius:10px;padding:11px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.rules li.hot{border-color:var(--red);border-left-color:var(--red);background:#2a1211}
+.rules .txt{font-weight:500}
+.rules .und{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.rules .und em{font-style:normal;color:var(--yellow)}
+.rules .side{display:flex;align-items:center;gap:8px}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+li.hot .pill{background:var(--red);color:#fff}
+.x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
+.x:hover{color:#fff;background:var(--panel2)}
+.none{color:var(--muted);font-size:13px;padding:10px 0}
+.log{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.log h3{margin:0 0 6px;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.log ol{list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log li b{color:var(--text);font-weight:500}
+.foot{margin-top:18px;font-size:12px;color:#74777c}
+</style>
+<section class="panel" aria-label="Regras">
+  <style>
+  .st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:20px}
+  .st .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .st ol{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .st ol li{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;color:var(--muted);line-height:1.3}
+  .st ol li b{display:block;font-size:12.5px;color:inherit;font-weight:600}
+  .st ol li.now{color:#0B0C0D;background:var(--green);border-color:var(--green)}
+  .st ol li.now.s1,.st ol li.now.s2{background:var(--yellow);border-color:var(--yellow)}
+  .st ol li.now.s3{background:var(--red);border-color:var(--red);color:#fff}
+  .st .opt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--muted)}
+  .st .opt label{display:inline-flex;align-items:center;gap:6px}
+  .st .opt input[type=number]{width:56px}
+  .st .opt input[type=number],.st .opt input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--text)}
+  .st .opt input[type=text]{flex:1;min-width:150px}
+  .st .opt .voz{flex:1 1 100%}
+  .st .info{font-size:13px;color:var(--muted);min-height:1.4em;margin:8px 0 0}
+  </style>
+  <div class="st" aria-label="Proteção da porta do BRT">
+    <h2>Proteção da porta do BRT</h2>
+    <p class="hint">Desenhe a pista e a porta sobre a imagem. Com alguém na pista, o refletor segue a pessoa e as portas ficam travadas. A sirene toca se ela para junto à porta.</p>
+    <div class="row">
+      <button class="btn" id="sPista" type="button" aria-pressed="false">1. Desenhar pista</button>
+      <button class="btn" id="sPorta" type="button" aria-pressed="false">2. Desenhar porta</button>
+      <button class="btn primary" id="sOn" type="button">3. Ativar proteção</button>
+    </div>
+    <ol id="sSteps">
+      <li><b>Livre</b>Ninguém na pista</li>
+      <li><b>Na pista</b>Luz segue, portas travam</li>
+      <li><b>Vindo à porta</b>Aviso de voz</li>
+      <li><b>Junto à porta</b>Sirene</li>
+    </ol>
+    <div class="opt">
+      <label for="sHold">Sirene após <input type="number" id="sHold" min="0" max="30" step="1" value="2"> s na porta</label>
+      <label for="sDark"><input type="checkbox" id="sDark" checked> Simular noite</label>
+      <label class="voz" for="sVoice">Voz <input type="text" id="sVoice" maxlength="120" value="Área restrita. Afaste-se da porta."></label>
+    </div>
+    <div class="opt" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <label for="sLock"><input type="checkbox" id="sLock" checked> Travar as portas com pessoa na pista</label>
+      <label for="sFree">Liberar <input type="number" id="sFree" min="0" max="60" step="1" value="3"> s após a pista ficar livre</label>
+      <label class="voz" for="sSay1">Alto-falante 1 <input type="text" id="sSay1" maxlength="160" value="Pessoa na pista. Não abriremos a porta."></label>
+      <label class="voz" for="sSay2">Alto-falante 2 <input type="text" id="sSay2" maxlength="160" value="Saia da pista para a porta abrir."></label>
+      <button class="btn" id="sEmerg" type="button" hidden>Emergência: liberar portas</button>
+    </div>
+    <p class="info" id="sInfo" role="status"></p>
+  </div>
+  <h2>Escreva uma regra</h2>
+  <p class="hint">Em português simples: uma condição e o que deve acontecer.</p>
+  <form class="newrule" id="form">
+    <input id="ruleIn" type="text" autocomplete="off" placeholder="Se eu sorrir, toca a sirene" aria-label="Nova regra">
+    <button class="btn primary" type="submit">Criar</button>
+  </form>
+  <div class="chips" id="chips" aria-label="Exemplos"></div>
+  <div class="perr" id="perr" role="alert"></div>
+  <ul class="rules" id="rules"></ul>
+  <div class="log">
+    <h3>ÚLTIMOS DISPAROS</h3>
+    <ol id="log"><li>Nenhum disparo ainda.</li></ol>
+  </div>
+  <p class="foot">Demonstração. A imagem é analisada no seu aparelho e não é enviada para a Zelo nem para ninguém. O contato seco, o refletor e a trava são simulados na tela.</p>
+</section>
+</main>
+
+<script>
+/* Os modelos ficam comprimidos no servidor e só são baixados quando uma função precisa deles. */
+(function(){
+  var GZ = {'vision_wasm_internal.wasm': ['motor.bin', 2907176], 'rosto.task': ['rosto.bin', 3332000], 'gesture_recognizer.task': ['maos.bin', 6332575], 'corpo.tflite': ['corpo.bin', 3403074]};
+  var orig = window.fetch.bind(window), memo = {}, feito = {}, brt = /modo=brt/.test(location.search), base = brt ? ['vision_wasm_internal.wasm', 'corpo.tflite'] : ['vision_wasm_internal.wasm', 'rosto.task'];
+  function avisar(){ var a = 0, b = 0; base.forEach(function(n){ a += Math.min(feito[n] || 0, GZ[n][1]); b += GZ[n][1]; }); if (window.__progresso) window.__progresso(a / b); }
+  function baixar(name){
+    if (memo[name]) return memo[name];
+    return memo[name] = orig(GZ[name][0] + '?v=2').then(async function(res){
+      if (!res.ok) throw new Error('modelo ' + res.status);
+      var partes = [], n = 0, rd = res.body.getReader();
+      for (;;) { var x = await rd.read(); if (x.done) break; partes.push(x.value); n += x.value.length; feito[name] = n; if (base.indexOf(name) >= 0) avisar(); }
+      var bl = new Blob(partes), h = new Uint8Array(await bl.slice(0, 2).arrayBuffer());
+      return h[0] === 31 && h[1] === 139 ? new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : bl.arrayBuffer();
+    }).catch(function(e){ delete memo[name]; throw e; });
+  }
+  window.__baixar = baixar;
+  window.fetch = function(input, init){
+    var url = typeof input === 'string' ? input : (input && input.url) || String(input), name = url.split('?')[0].split('/').pop();
+    if (!GZ[name]) return orig(input, init);
+    return baixar(name).then(function(ab){ return new Response(ab, {status: 200, headers: {'Content-Type': /wasm$/.test(name) ? 'application/wasm' : 'application/octet-stream'}}); });
+  };
+  /* Tudo começa a baixar em paralelo assim que a demonstração aparece. */
+  base.forEach(function(n){ baixar(n).catch(function(){}); });
+  document.documentElement.className = /modo=brt/.test(location.search) ? 'm-brt' : 'm-regras';
+})();
+</script>
+<script src="visao.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var video = $('video'), overlay = $('overlay'), stage = $('stage');
+var octx = overlay.getContext('2d');
+var rules = [], running = false;
+var small = document.createElement('canvas'), sctx = small.getContext('2d', {willReadFrequently: true});
+
+/* ---------- Áreas desenhadas (pontos de 0 a 1, no quadro original do vídeo) ---------- */
+var zones = [], ZKEY = 'zelo-visao-areas-v1' + (/modo=brt/.test(location.search) ? '-brt' : ''), zc = $('zones'), zx = zc.getContext('2d');
+var mode = null, draft = [], cursor = null, drag = null, role = null;
+function zoneRole(ro){ return zones.filter(function(z){ return z.role === ro; })[0] || null; }
+function saveZones(){ try { localStorage.setItem(ZKEY, JSON.stringify(zones)); } catch (e) {} }
+function view(){
+  var W = stage.clientWidth, H = stage.clientHeight, vw = video.videoWidth || 4, vh = video.videoHeight || 3, k = document.documentElement.classList.contains('cheia') && !/modo=brt/.test(location.search) ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh);
+  return {W: W, H: H, w: vw * k, h: vh * k, x: (W - vw * k) / 2, y: (H - vh * k) / 2, m: stage.classList.contains('mirror')};
+}
+function toScreen(p, v){ return [v.x + (v.m ? 1 - p[0] : p[0]) * v.w, v.y + p[1] * v.h]; }
+function fromEvent(e){
+  var b = zc.getBoundingClientRect(), v = view(), c = function(n){ return Math.max(0, Math.min(1, n)); };
+  var x = c((e.clientX - b.left - v.x) / v.w), y = c((e.clientY - b.top - v.y) / v.h);
+  return [v.m ? 1 - x : x, y];
+}
+function near(p, q, d){ var v = view(), a = toScreen(p, v), b = toScreen(q, v); return Math.hypot(a[0] - b[0], a[1] - b[1]) < d; }
+function rectPts(a, b){ return [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]; }
+function path(P, v, close){ zx.beginPath(); P.forEach(function(p, i){ var s = toScreen(p, v); if (i) zx.lineTo(s[0], s[1]); else zx.moveTo(s[0], s[1]); }); if (close) zx.closePath(); }
+function dots(P, v, col, r){ P.forEach(function(p){ var s = toScreen(p, v); zx.beginPath(); zx.arc(s[0], s[1], r, 0, 7); zx.fillStyle = col; zx.fill(); zx.lineWidth = 1.5; zx.strokeStyle = '#0B0C0D'; zx.stroke(); }); }
+function drawZones(){
+  var v = view(), dpr = window.devicePixelRatio || 1, W = Math.round(v.W * dpr), H = Math.round(v.H * dpr);
+  if (zc.width !== W || zc.height !== H) { zc.width = W; zc.height = H; }
+  zx.setTransform(dpr, 0, 0, dpr, 0, 0); zx.clearRect(0, 0, v.W, v.H);
+  drawLight(v);
+  zones.forEach(function(z){
+    var hot = rules.some(function(r){ return r.active && r.zone === z.id; }) || (z.role === 'porta' && station.stage === 3), shut = z.role === 'porta' && lock.on, label = z.name + (z.role === 'porta' && station.on && $('sLock').checked ? (lock.on ? ' TRAVADA' : ' LIBERADA') : ''), col = hot || shut ? '#FF4438' : z.role === 'pista' ? '#7FA8FF' : z.role === 'porta' ? '#FFD400' : '#3DD68C';
+    path(z.pts, v, true); zx.fillStyle = hot ? 'rgba(255,68,56,.28)' : z.role ? 'rgba(127,168,255,.08)' : 'rgba(61,214,140,.13)'; zx.fill();
+    zx.strokeStyle = col; zx.lineWidth = 2.5; zx.stroke(); dots(z.pts, v, col, 5);
+    var S = z.pts.map(function(p){ return toScreen(p, v); }), x = Math.min.apply(null, S.map(function(s){ return s[0]; })), y = Math.min.apply(null, S.map(function(s){ return s[1]; }));
+    zx.font = '600 13px Inter, system-ui, sans-serif'; var tw = zx.measureText(label).width + 14, ty = y > 28 ? y - 28 : y + 8;
+    x = Math.max(2, Math.min(x, v.W - tw - 2));
+    zx.fillStyle = col; zx.fillRect(x, ty, tw, 21); zx.fillStyle = '#0B0C0D'; zx.fillText(label, x + 7, ty + 15);
+    if (shut) {
+      var cx = S.reduce(function(a, s){ return a + s[0]; }, 0) / S.length, cy = S.reduce(function(a, s){ return a + s[1]; }, 0) / S.length;
+      zx.strokeStyle = '#FFFFFF'; zx.lineWidth = 5; zx.beginPath(); zx.arc(cx, cy - 8, 11, Math.PI, 0); zx.lineTo(cx + 11, cy + 2); zx.moveTo(cx - 11, cy - 8); zx.lineTo(cx - 11, cy + 2); zx.stroke();
+      zx.fillStyle = '#FFFFFF'; zx.fillRect(cx - 18, cy, 36, 27); zx.fillStyle = '#FF4438'; zx.beginPath(); zx.arc(cx, cy + 12, 4, 0, 7); zx.fill();
+    }
+  });
+  if (draft.length) {
+    var P = mode === 'rect' ? rectPts(draft[0], cursor || draft[0]) : cursor ? draft.concat([cursor]) : draft;
+    path(P, v, mode === 'rect'); zx.strokeStyle = '#FFD400'; zx.lineWidth = 2.5; zx.setLineDash([7, 5]); zx.stroke(); zx.setLineDash([]);
+    if (mode === 'poly') { dots(draft, v, '#FFD400', 5); if (draft.length > 2) dots([draft[0]], v, '#FFD400', 8); }
+  }
+}
+function setMode(m){
+  mode = m; if (!m) role = null; draft = []; cursor = null; drag = null;
+  stage.classList.toggle('draw', !!m);
+  $('zRect').setAttribute('aria-pressed', String(m === 'rect' && !role)); $('zPoly').setAttribute('aria-pressed', String(m === 'poly' && !role));
+  $('sPista').setAttribute('aria-pressed', String(role === 'pista')); $('sPorta').setAttribute('aria-pressed', String(role === 'porta'));
+  polyBar(); drawZones();
+}
+function polyBar(){ $('zCancel').hidden = !mode; $('zUndo').hidden = !(mode === 'poly' && draft.length); $('zDone').hidden = !(mode === 'poly' && draft.length > 2); }
+function begin(m, ro){
+  if (!running) { say('Ligue a câmera ou abra um vídeo antes de desenhar.', true); return; }
+  if (mode === m && role === (ro || null)) { setMode(null); return; }
+  setMode(null); role = ro || null; setMode(m);
+  if (role) { say(role === 'pista' ? 'Pista: clique nos cantos da faixa de chão onde ninguém deveria andar. Para fechar, clique no primeiro ponto.' : 'Porta: clique e arraste sobre a porta, incluindo o chão logo à frente dela.'); return; }
+  say(m === 'rect' ? 'Clique na imagem e arraste para fazer o quadrado.' : 'Clique para marcar cada ponto. Para fechar, clique no primeiro ponto ou em Concluir forma.');
+}
+function addZone(kind, pts){
+  var base = kind === 'rect' ? 'Quadrado ' : 'Forma ', n = 1;
+  while (zones.some(function(z){ return norm(z.name) === norm(base + n); })) n++;
+  var ro = role, z = {id: 'z' + Date.now().toString(36) + n, name: ro ? (ro === 'pista' ? 'Pista' : 'Porta') : base + n, kind: kind, pts: pts, used: Date.now()};
+  if (ro) { z.role = ro; var old = zoneRole(ro); if (old) { z.id = old.id; z.name = old.name; zones = zones.filter(function(q){ return q !== old; }); } }
+  zones.push(z); setMode(null); saveZones(); renderZones(); renderRules();
+  if (ro) { say('"' + z.name + '" pronta. Arraste os pontos para ajustar.'); stationInfo(); return; }
+  say('"' + z.name + '" criado. Arraste os pontos para ajustar. Agora escreva a regra, por exemplo: Se aparecer algo amarelo dentro d' + (kind === 'rect' ? 'o quadrado' : 'a forma') + ', toca a sirene');
+}
+function renderZones(){
+  var ul = $('zlist'); ul.textContent = '';
+  zones.forEach(function(z){
+    var li = document.createElement('li'), i = document.createElement('input'), x = document.createElement('button');
+    i.type = 'text'; i.value = z.name; i.maxLength = 24; i.setAttribute('aria-label', 'Nome da área');
+    i.onchange = function(){ var nm = i.value.trim(); if (nm) z.name = nm; i.value = z.name; z.used = Date.now(); saveZones(); renderRules(); drawZones(); };
+    x.type = 'button'; x.className = 'x'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Apagar ' + z.name);
+    x.onclick = function(){ zones = zones.filter(function(q){ return q !== z; }); saveZones(); renderZones(); renderRules(); stationInfo(); };
+    li.appendChild(i); li.appendChild(x); ul.appendChild(li);
+  });
+  drawZones();
+}
+function finishPoly(){ if (draft.length > 2) addZone('poly', draft.slice()); }
+zc.addEventListener('pointerdown', function(e){
+  if (e.button) return;
+  var p = fromEvent(e);
+  if (mode === 'rect') { draft = [p]; cursor = p; zc.setPointerCapture(e.pointerId); }
+  else if (mode === 'poly') {
+    if (draft.length > 2 && near(p, draft[0], 14)) { finishPoly(); return; }
+    if (!draft.length || !near(p, draft[draft.length - 1], 5)) draft.push(p);
+    polyBar();
+  } else if (station.on && near(p, station.lamp, 20)) { drag = {lamp: true}; zc.setPointerCapture(e.pointerId); }
+  else {
+    for (var i = zones.length - 1; i >= 0 && !drag; i--) {
+      var z = zones[i], k = z.pts.findIndex(function(q){ return near(p, q, 13); });
+      if (k >= 0 || inside(p[0], p[1], z.pts)) drag = {z: z, k: k, last: p};
+    }
+    if (drag) zc.setPointerCapture(e.pointerId);
+  }
+  drawZones();
+});
+zc.addEventListener('pointermove', function(e){
+  var p = fromEvent(e);
+  if (mode) { if (draft.length) { cursor = p; drawZones(); } return; }
+  if (!drag) { zc.style.cursor = zones.some(function(z){ return z.pts.some(function(q){ return near(p, q, 13); }); }) ? 'pointer' : zones.some(function(z){ return inside(p[0], p[1], z.pts); }) ? 'move' : ''; return; }
+  if (drag.lamp) { station.lamp = p; drawZones(); return; }
+  var P = drag.z.pts, k = drag.k;
+  if (k < 0) {
+    var xs = P.map(function(q){ return q[0]; }), ys = P.map(function(q){ return q[1]; });
+    var dx = Math.max(-Math.min.apply(null, xs), Math.min(1 - Math.max.apply(null, xs), p[0] - drag.last[0]));
+    var dy = Math.max(-Math.min.apply(null, ys), Math.min(1 - Math.max.apply(null, ys), p[1] - drag.last[1]));
+    drag.z.pts = P.map(function(q){ return [q[0] + dx, q[1] + dy]; }); drag.last = p;
+  } else {
+    if (drag.z.kind === 'rect') { var a = k % 2 ? k - 1 : k + 1, b = 3 - k; P[a][1] = p[1]; P[b][0] = p[0]; }
+    P[k] = p;
+  }
+  drawZones();
+});
+function endPointer(){
+  if (mode === 'rect' && draft.length) {
+    var P = rectPts(draft[0], cursor), big = Math.abs(P[0][0] - P[1][0]) > 0.02 && Math.abs(P[0][1] - P[2][1]) > 0.02;
+    if (big) addZone('rect', P); else { draft = []; drawZones(); }
+  }
+  if (drag && drag.lamp) { drag = null; saveStation(); }
+  if (drag) { drag.z.used = Date.now(); drag = null; saveZones(); }
+}
+zc.addEventListener('pointerup', endPointer);
+zc.addEventListener('pointercancel', function(){ drag = null; if (mode === 'rect') draft = []; drawZones(); });
+$('zRect').onclick = function(){ begin('rect'); };
+$('zPoly').onclick = function(){ begin('poly'); };
+$('zDone').onclick = finishPoly;
+$('zCancel').onclick = function(){ setMode(null); say('Desenho cancelado.'); };
+$('zUndo').onclick = function(){ draft.pop(); cursor = null; polyBar(); drawZones(); };
+document.addEventListener('keydown', function(e){ if (mode && e.key === 'Escape') setMode(null); });
+if (window.ResizeObserver) new ResizeObserver(function(){ drawZones(); }).observe(stage);
+video.addEventListener('loadedmetadata', function(){ drawZones(); });
+
+/* ---------- Interpretação da regra em português ---------- */
+var NUM = {um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+var COLORS = [['amarel','amarela'],['vermelh','vermelha'],['azul','azul'],['verde','verde'],['laranja','laranja'],['rosa','rosa'],['rox','roxa'],['lilas','roxa'],['violeta','roxa'],['pret','preta'],['branc','branca'],['cinza','cinza']];
+var EXPR = [
+  [/sorri|feliz|rindo|\brir\b|alegr/, 'happy'],
+  [/brav|raiva|irritad|zangad|nervos/, 'angry'],
+  [/surpres|assust|susto|espant|boca aberta|abrir a boca/, 'surprised'],
+  [/triste|chora/, 'sad'],
+  [/\bseri[oa]\b|neutr/, 'neutral']
+];
+var EXPR_PT = {happy:'sorriso', angry:'raiva', surprised:'surpresa', sad:'tristeza', neutral:'rosto sério', fearful:'medo', disgusted:'desgosto'};
+var AV = /\b(toca|tocar|toque|dispara|dispare|disparar|aciona|acione|acionar|liga|ligue|ligar|fala|fale|falar|diga|dizer|pisca|pisque|piscar|apita|apite|apitar|fecha|feche|fechar|abre|abra|abrir|avisa|avise|avisar|soa|soe|soar)\b(?! (a |as |o |os )?(minha |minhas )?(mao|maos|punho|boca|olho|olhos)\b)/;
+
+var GEST_PT = {Thumb_Up:'joia', Thumb_Down:'joia para baixo', Victory:'paz e amor', Open_Palm:'mão aberta', Closed_Fist:'mão fechada', Pointing_Up:'dedo para cima', ILoveYou:'mão do rock', OK:'sinal de OK'};
+var GEST = [
+  [/(joia|joinha|polegar|dedao|positivo|like).{0,20}(baixo|invertid)|\bnegativo\b|dislike|deslike/, 'Thumb_Down'],
+  [/joia|joinha|polegar|dedao|\bpositivo\b|\blike\b|curtida|sinal de legal|fizer legal/, 'Thumb_Up'],
+  [/paz e amor|sinal d[ae] paz|\bv d[ae] vitoria|sinal d[ae] vitoria/, 'Victory'],
+  [/\bok\b|\bokay\b/, 'OK'],
+  [/\brock\b|chifr|eu te amo/, 'ILoveYou'],
+  [/mao fechad|maos fechad|fech\w* (a |as )?(minha |minhas )?maos?\b|punho|\bsoco\b/, 'Closed_Fist'],
+  [/mao aberta|maos abertas|abr\w* (a |as )?(minha |minhas )?maos?\b|\bpalma\b|sinal de (pare|parar)|mao de pare|\bstop\b/, 'Open_Palm'],
+  [/apont\w* (o dedo )?(pra|para) (cima|o alto|o ceu)|dedo (pra|para) cima|indicador/, 'Pointing_Up']
+];
+function gestureCond(cn, neg){
+  for (var i = 0; i < GEST.length; i++) if (GEST[i][0].test(cn)) return {type: 'gesture', name: GEST[i][1], neg: neg};
+  var f = /(\d+|um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez) dedos?\b/.exec(cn);
+  if (f) return {type: 'fingers', n: num(f[1]), neg: neg};
+  if (/\bmaos?\b/.test(cn) && !COLORS.some(function(c){ return cn.indexOf(c[0]) >= 0; })) return {type: 'hand', n: /(duas|2|as) maos/.test(cn) ? 2 : 1, neg: neg};
+  return null;
+}
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function num(t){ return /^\d+$/.test(t) ? parseInt(t, 10) : NUM[t]; }
+
+function parseRule(text){
+  var n = norm(text), p = n.search(/\b(se|quando|caso|sempre que)\b/);
+  var c0, c1, a0, a1;
+  if (p > 0 && AV.test(n.slice(0, p))) { a0 = 0; a1 = p; c0 = p; c1 = n.length; }
+  else {
+    var from = p < 0 ? 0 : p, cut = n.indexOf(',', from);
+    if (cut < 0) { var e = n.indexOf(' entao ', from); if (e >= 0) cut = e; }
+    if (cut < 0) { var m = AV.exec(n.slice(from)); if (m) cut = from + m.index; }
+    if (cut < 0) cut = n.length;
+    c0 = from; c1 = cut; a0 = cut; a1 = n.length;
+  }
+  var cn = n.slice(c0, c1), zr = zoneRef(cn); cn = zr.cn;
+  var an = n.slice(a0, a1), ao = text.slice(a0, a1);
+  var rule = {text: text, hold: 400, cond: null, actions: [], zone: zr.id, outside: zr.outside, zoneMissing: zr.missing};
+
+  var h = /por (\d+|[a-z]+) segundos?/.exec(cn);
+  if (h && num(h[1])) { rule.hold = num(h[1]) * 1000; cn = cn.replace(h[0], ' '); }
+  var neg = /\b(sem|nao|nenhum|nenhuma|parar de|tirar|sumir|sair)\b/.test(cn);
+
+  var color = null;
+  for (var i = 0; i < COLORS.length; i++) if (cn.indexOf(COLORS[i][0]) >= 0) { color = COLORS[i][1]; break; }
+  var cnt = /(mais de |menos de |pelo menos |no minimo |grupo de )?(\d+|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)( ou mais)? (pessoas?|rostos?|caras?)/.exec(cn) ||
+            /(grupo de )(\d+|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)()/.exec(cn);
+
+  var clothes = /camis|roupa|blusa|colete|jaquet|casaco|uniforme|vestid|\bcom (a |o |uma? )?(cor )?(amarel|vermelh|azul|verde)/.test(cn);
+  rule.cond = gestureCond(cn, neg);
+  if (rule.cond) {}
+  else if (color && (/\b(algo|objeto|coisa|nada|cartao|papel|placa|caixa)\b/.test(cn) || ((zr.id || zr.missing) && !clothes))) rule.cond = {type: 'object', color: color, neg: neg || /\bnada\b/.test(cn)};
+  else if (color) rule.cond = {type: 'shirt', color: color, neg: neg};
+  else {
+    for (var j = 0; j < EXPR.length && !rule.cond; j++) if (EXPR[j][0].test(cn)) rule.cond = {type: 'expr', name: EXPR[j][1], neg: neg && EXPR[j][1] === 'happy'};
+  }
+  if (!rule.cond && cnt) {
+    var v = num(cnt[2]);
+    if (cnt[1] === 'mais de ') rule.cond = {type: 'count', op: 'ge', n: v + 1};
+    else if (cnt[1] === 'menos de ') rule.cond = {type: 'count', op: 'lt', n: v};
+    else rule.cond = {type: 'count', op: 'ge', n: v};
+  }
+  if (!rule.cond && /ninguem|nenhuma pessoa|todo mundo sai|todos sair|ficar vazio|sumir|eu sair/.test(cn)) rule.cond = {type: 'count', op: 'lt', n: 1};
+  if (!rule.cond && /alguem|pessoa|gente|invas|invad|intrus|eu aparec|aparecer/.test(cn)) rule.cond = {type: 'count', op: 'ge', n: 1};
+  if (!rule.cond) return null;
+
+  if (!h && (rule.cond.type === 'expr' || rule.cond.type === 'gesture' || rule.cond.type === 'fingers')) rule.hold = rule.cond.neg ? 400 : 120;
+  if (/sirene|alarme/.test(an)) rule.actions.push({type: 'siren'});
+  if (/bip|apit/.test(an)) rule.actions.push({type: 'beep'});
+  if (/pisc|tela|luz/.test(an)) rule.actions.push({type: 'flash'});
+  if (/\b(fala|fale|falar|diga|dizer|avisa|avise|avisar)\b/.test(an)) {
+    var q = /["\u201c'\u2018]([^"\u201d'\u2019]+)["\u201d'\u2019]/.exec(ao), say;
+    if (q) say = q[1];
+    else { var s = /\b(fala|fale|falar|diga|dizer|avisa|avise|avisar)\b\s*(que\s+)?/i.exec(norm(ao)); say = s ? ao.slice(s.index + s[0].length) : ''; }
+    say = say.replace(/^[\s:,]+|[\s.]+$/g, '');
+    rule.actions.push({type: 'speak', text: say || 'Atenção'});
+  }
+  if (!rule.actions.length && !/rele|contato|portao|porta|cancela/.test(an)) rule.actions.push({type: 'siren'});
+  return rule;
+}
+
+/* Descobre a qual área desenhada a frase se refere e tira essa parte do texto. */
+function esc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function zoneRef(cn){
+  var out = {cn: cn, id: null, missing: false, outside: /\bfora\b/.test(cn)}, z = null, hit = null;
+  zones.slice().sort(function(a, b){ return b.name.length - a.name.length; }).some(function(q){
+    var nm = norm(q.name).trim(); if (!nm) return false;
+    var m = new RegExp('(^|[^a-z0-9])' + esc(nm) + '(?![a-z0-9])').exec(cn);
+    if (m) { z = q; hit = m[0]; return true; } return false;
+  });
+  if (!z) {
+    var g = /\b(quadrado|quadro|retangulo|forma|poligono|desenho|area|zona|regiao)( \d+(?! *(pessoa|rosto|cara|ou mais)))?/.exec(cn);
+    if (!g && !/\b(dentro|fora) d/.test(cn) && !/\bdentro\b/.test(cn)) { out.outside = false; return out; }
+    hit = g ? g[0] : '';
+    if (!(g && g[2])) {
+      var kind = g ? (/quadr|retang/.test(g[1]) ? 'rect' : /forma|poligono/.test(g[1]) ? 'poly' : null) : null;
+      var by = zones.slice().sort(function(a, b){ return b.used - a.used; });
+      z = by.filter(function(q){ return !kind || q.kind === kind; })[0] || null;
+    }
+  }
+  out.cn = hit ? cn.replace(hit, ' ') : cn; out.id = z ? z.id : null; out.missing = !z;
+  return out;
+}
+function zoneById(id){ return zones.filter(function(z){ return z.id === id; })[0] || null; }
+
+function describe(r){
+  var c = r.cond, d;
+  if (c.type === 'gesture') d = (c.neg ? 'nenhuma mão fazendo ' : '') + GEST_PT[c.name];
+  else if (c.type === 'fingers') d = (c.neg ? 'sem mostrar ' : '') + c.n + (c.n === 1 ? ' dedo levantado' : ' dedos levantados');
+  else if (c.type === 'hand') d = c.neg ? 'nenhuma mão' : c.n + (c.n === 1 ? ' mão aparecendo' : ' mãos aparecendo');
+  else if (c.type === 'expr') d = c.neg ? 'pessoa sem sorriso' : EXPR_PT[c.name];
+  else if (c.type === 'shirt') d = (c.neg ? 'pessoa sem roupa de cor ' : 'roupa de cor ') + c.color;
+  else if (c.type === 'object') d = (c.neg ? 'nada de cor ' : 'algo de cor ') + c.color + (r.zone ? '' : ' na imagem');
+  else if (c.op === 'lt') d = c.n === 1 ? 'nenhuma pessoa' + (r.zone ? '' : ' na imagem') : 'menos de ' + c.n + ' pessoas';
+  else d = c.n === 1 ? 'pelo menos 1 pessoa' : c.n + ' ou mais pessoas';
+  if (r.zone) { var zz = zoneById(r.zone); d += zz ? (r.outside ? ' fora de "' : ' dentro de "') + zz.name + '"' : ' (a área foi apagada)'; }
+  if (r.hold >= 1000) d += ' por ' + (r.hold / 1000) + ' s';
+  var a = r.actions.map(function(x){
+    return x.type === 'siren' ? 'sirene' : x.type === 'beep' ? 'bipe' : x.type === 'flash' ? 'tela piscando' : 'voz: "' + x.text + '"';
+  });
+  a.push('fecha o contato seco');
+  return {when: d, then: a.join(' + ')};
+}
+
+/* ---------- Leitura das cores ---------- */
+var CNAMES = ['amarela','vermelha','azul','verde','laranja','rosa','roxa','preta','branca','cinza'];
+function colorOf(r, g, b){
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, d = mx - mn, s = mx ? d / mx : 0;
+  if (v < 0.2) return 'preta';
+  if (s < 0.18) return v > 0.75 ? 'branca' : 'cinza';
+  var hh;
+  if (mx === r) hh = ((g - b) / d) % 6; else if (mx === g) hh = (b - r) / d + 2; else hh = (r - g) / d + 4;
+  hh *= 60; if (hh < 0) hh += 360;
+  if (hh < 14 || hh >= 345) return 'vermelha';
+  if (hh < 38) return 'laranja';
+  if (hh < 70) return 'amarela';
+  if (hh < 165) return 'verde';
+  if (hh < 255) return 'azul';
+  if (hh < 290) return 'roxa';
+  return 'rosa';
+}
+function fractions(img, x0, y0, x1, y1, vivid){
+  var out = {}, tot = 0, W = img.width, d = img.data;
+  CNAMES.forEach(function(c){ out[c] = 0; });
+  for (var y = y0; y < y1; y += 2) for (var x = x0; x < x1; x += 2) {
+    var k = (y * W + x) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+    tot++;
+    if (vivid) { var mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (!mx || (mx - mn) / mx < 0.5 || mx < 110) continue; }
+    out[colorOf(r, g, b)]++;
+  }
+  if (tot) CNAMES.forEach(function(c){ out[c] /= tot; });
+  return out;
+}
+function inside(px, py, P){
+  for (var i = 0, j = P.length - 1, o = false; i < P.length; j = i++)
+    if ((P[i][1] > py) !== (P[j][1] > py) && px < (P[j][0] - P[i][0]) * (py - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) o = !o;
+  return o;
+}
+function zoneFractions(img, P, outside){
+  var out = {}, tot = 0, W = img.width, H = img.height, d = img.data;
+  CNAMES.forEach(function(c){ out[c] = 0; });
+  for (var y = 0; y < H; y += 2) for (var x = 0; x < W; x += 2) {
+    if (inside((x + .5) / W, (y + .5) / H, P) === outside) continue;
+    var k = (y * W + x) * 4, r = d[k], g = d[k + 1], b = d[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = colorOf(r, g, b);
+    tot++;
+    if (c !== 'preta' && c !== 'branca' && c !== 'cinza' && (mx < 110 || (mx - mn) / mx < 0.5)) continue;
+    out[c]++;
+  }
+  if (tot) CNAMES.forEach(function(c){ out[c] /= tot; });
+  return out;
+}
+function topColor(fr){ var best = null; CNAMES.forEach(function(c){ if (!best || fr[c] > fr[best]) best = c; }); return best; }
+
+/* ---------- Mãos: gestos e dedos (só carrega quando existe uma regra de mão) ---------- */
+var handAI = null, handState = '', hands = [];
+var BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function isHandRule(r){ return r.cond.type === 'gesture' || r.cond.type === 'fingers' || r.cond.type === 'hand'; }
+var aiQueue = Promise.resolve();
+/* O motor só pode ser criado um de cada vez, e a biblioteca descarta a referência a cada uso. */
+function createAI(make){
+  var p = aiQueue.then(function(){ window.ModuleFactory = window.__MF; return make(window.__VISION, {wasmLoaderPath: '', wasmBinaryPath: 'vision_wasm_internal.wasm'}); });
+  aiQueue = p.catch(function(){}); return p;
+}
+var bodyAI = null, bodyState = '', bodies = [], faint = [], buses = [], roi = document.createElement('canvas'), rctx = roi.getContext('2d');
+async function loadBodies(){
+  if (bodyState) return;
+  bodyState = 'loading'; stationInfo();
+  try {
+    bodyAI = await createAI(function(V, w){ return V.ObjectDetector.createFromOptions(w, {baseOptions: {modelAssetPath: 'corpo.tflite', delegate: 'CPU'}, runningMode: 'VIDEO', scoreThreshold: 0.18, maxResults: 60, categoryAllowlist: ['person', 'bus']}); });
+    bodyState = 'ready';
+  } catch (e) { console.error(e); bodyState = 'error'; say('Não consegui carregar a detecção de corpo neste navegador.', true); }
+  stationInfo();
+}
+function readBodies(vw, vh){
+  bodies = []; faint = []; buses = [];
+  if (!station.on && !rules.some(function(r){ return r.cond.type === 'count'; })) return;
+  if (bodyState !== 'ready') { loadBodies(); return; }
+  /* No modo estação, analisa só o trecho em volta das áreas: a pessoa fica maior para a IA. */
+  var x0 = 0, y0 = 0, x1 = 1, y1 = 1, Z = station.on ? zones.filter(function(z){ return z.role; }) : [];
+  if (Z.length) {
+    var xs = [], ys = []; Z.forEach(function(z){ z.pts.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
+    x0 = Math.max(0, Math.min.apply(null, xs) - .12); x1 = Math.min(1, Math.max.apply(null, xs) + .12);
+    y0 = Math.max(0, Math.min.apply(null, ys) - .45); y1 = Math.min(1, Math.max.apply(null, ys) + .08);
+  }
+  var sx = x0 * vw, sy = y0 * vh, sw = (x1 - x0) * vw, sh = (y1 - y0) * vh, k = Math.min(1, 640 / Math.max(sw, sh));
+  roi.width = Math.max(2, Math.round(sw * k)); roi.height = Math.max(2, Math.round(sh * k));
+  rctx.drawImage(video, sx, sy, sw, sh, 0, 0, roi.width, roi.height);
+  bodyAI.detectForVideo(roi, performance.now()).detections.forEach(function(d){
+    var b = d.boundingBox, c = d.categories[0];
+    var o = {x: (sx + b.originX / k) / vw, y: (sy + b.originY / k) / vh, w: b.width / k / vw, h: b.height / k / vh, score: c.score};
+    o.foot = [o.x + o.w / 2, Math.min(1, o.y + o.h)]; o.mid = [o.x + o.w / 2, o.y + o.h / 2];
+    if (c.categoryName === 'bus') { if (c.score >= .5) buses.push(o); } else (c.score >= .4 ? bodies : faint).push(o);
+  });
+  octx.lineWidth = Math.max(2, vw / 300); octx.strokeStyle = '#3DD68C';
+  bodies.forEach(function(o){ octx.strokeRect(o.x * vw, o.y * vh, o.w * vw, o.h * vh); });
+}
+
+/* ---------- Proteção da porta do BRT ---------- */
+var SKEY = 'zelo-visao-estacao-v1' + (/modo=brt/.test(location.search) ? '-brt' : '');
+var station = {on: false, stage: 0, lamp: [.5, .04], light: null, aim: null, tracks: [], low: 0, bus: false, spoke: 0, raf: 0};
+function saveStation(){ try { localStorage.setItem(SKEY, JSON.stringify(stationData())); } catch (e) {} }
+function stationData(){ return {lamp: station.lamp, hold: $('sHold').value, dark: $('sDark').checked, voice: $('sVoice').value, lock: $('sLock').checked, free: $('sFree').value, say1: $('sSay1').value, say2: $('sSay2').value}; }
+function loadStation(d){
+  if (!d) return;
+  if (Array.isArray(d.lamp) && d.lamp.length === 2) station.lamp = d.lamp;
+  if (d.hold != null && d.hold !== '') $('sHold').value = d.hold;
+  if (typeof d.dark === 'boolean') $('sDark').checked = d.dark;
+  if (typeof d.voice === 'string') $('sVoice').value = d.voice;
+  if (typeof d.lock === 'boolean') $('sLock').checked = d.lock;
+  if (d.free != null && d.free !== '') $('sFree').value = d.free;
+  if (typeof d.say1 === 'string') $('sSay1').value = d.say1;
+  if (typeof d.say2 === 'string') $('sSay2').value = d.say2;
+}
+function stationInfo(){
+  var a = zoneRole('pista'), b = zoneRole('porta'), m;
+  if (!station.on) m = !a ? 'Comece desenhando a pista.' : !b ? 'Agora desenhe a porta.' : 'Tudo pronto. Clique em Ativar proteção.';
+  else if (!running) m = 'Proteção ativa. Ligue a câmera ou abra um vídeo.';
+  else if (bodyState === 'loading') m = 'Carregando a detecção de corpo...';
+  else if (bodyState === 'error') m = 'A detecção de corpo não está disponível neste navegador.';
+  else if (!a || !b) m = 'Falta desenhar a ' + (!a ? 'pista' : 'porta') + '.';
+  else if (station.bus) m = 'Ônibus na pista: alarme em espera.';
+  else m = 'Proteção ativa. Caminhe até a porta para ver a resposta.';
+  if ($('sInfo').textContent !== m) $('sInfo').textContent = m;
+}
+/* ---------- Trava das portas e alto-falante ----------
+   A trava só impede a abertura. Sem câmera, sem IA, com a proteção desligada ou em emergência, as portas ficam liberadas. */
+var lock = {on: false, emerg: false, clear: 0, turn: 0, last: 0, quiet: 0};
+function setLock(on, why){
+  if (on !== lock.on) {
+    lock.on = on; lock.turn = 0; lock.last = 0; lock.quiet = 0; lock.clear = 0;
+    logEvent(on ? 'Pessoa na pista: portas travadas' : why || 'Pista livre: portas liberadas');
+    if (!on) { try { speechSynthesis.cancel(); } catch (e) {} if (!why) speak('Pista livre. Portas liberadas.'); }
+    drawZones();
+  }
+  lockView();
+}
+function lockView(){
+  $('lockPill').hidden = !(station.on && $('sLock').checked);
+  $('lockPill').classList.toggle('on', lock.on);
+  $('lockTxt').textContent = lock.on ? 'TRAVADAS' : lock.emerg ? 'LIBERADAS (EMERGÊNCIA)' : 'LIBERADAS';
+  $('sEmerg').hidden = !(station.on && $('sLock').checked);
+  $('sEmerg').textContent = lock.emerg ? 'Rearmar a trava' : 'Emergência: liberar portas';
+}
+function lockStep(now){
+  if (!$('sLock').checked || lock.emerg) { if (lock.on) setLock(false, 'Trava desligada: portas liberadas'); return; }
+  if (station.stage > 0) { lock.clear = 0; if (!lock.on) setLock(true); }
+  else if (lock.on) {
+    if (!lock.clear) lock.clear = now;
+    if (now - lock.clear >= Math.max(0, parseFloat($('sFree').value) || 0) * 1000) { setLock(false); return; }
+  }
+  if (!lock.on || station.stage === 0) return;
+  /* Repete as duas frases, uma de cada vez, sem falar por cima de outro aviso. */
+  var busy = false; try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
+  if (busy) { lock.quiet = now; return; }
+  if (now - lock.quiet < 900 || (lock.last && now - lock.last < 4000)) return;
+  var say = [$('sSay1').value.trim(), $('sSay2').value.trim()].filter(Boolean);
+  if (say.length) { speak(say[lock.turn++ % say.length]); lock.last = now; }
+}
+function setStage(s){
+  if (s !== station.stage) {
+    var up = s > station.stage; station.stage = s;
+    if (up && s === 1) logEvent('Pessoa na pista: refletor aceso');
+    if (up && s === 2) logEvent('Vindo em direção à porta: aviso de voz');
+    if (up && s === 3) logEvent('Parado junto à porta: sirene');
+    if (up && s === 2 && performance.now() - station.spoke > 6000 && $('sVoice').value.trim()) { station.spoke = performance.now(); speak($('sVoice').value); }
+    outputs();
+  }
+  Array.prototype.forEach.call($('sSteps').children, function(li, i){ li.className = station.on && i === s ? 'now s' + i : ''; });
+}
+/* Distância até o contorno da área, em alturas de imagem; zero se estiver dentro. */
+function distTo(p, P, ar){
+  if (inside(p[0], p[1], P)) return 0;
+  var best = 9;
+  for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+    var ax = P[j][0] * ar, ay = P[j][1], dx = P[i][0] * ar - ax, dy = P[i][1] - ay, px = p[0] * ar - ax, py = p[1] - ay;
+    var u = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(px - u * dx, py - u * dy));
+  }
+  return best;
+}
+function stationStep(vw, vh){
+  if (!station.on) return;
+  var now = performance.now(), ar = vw / vh, A = zoneRole('pista'), B = zoneRole('porta');
+  var inZ = function(o, z){ return !!z && (inside(o.foot[0], o.foot[1], z.pts) || (o.y + o.h > .96 && inside(o.mid[0], o.mid[1], z.pts))); };
+  station.bus = !!A && buses.some(function(o){ return inZ(o, A) || inside(o.mid[0], o.mid[1], A.pts); });
+  /* Liga cada corpo ao mesmo corpo do quadro anterior. */
+  var free = station.tracks.slice();
+  /* Detecção fraca não cria uma pessoa nova, mas mantém quem já estava sendo seguido. */
+  bodies.concat(faint).forEach(function(o, i){
+    var weak = i >= bodies.length, best = null, bd = Math.max(.12, o.h * .5);
+    free.forEach(function(k){ var d = Math.hypot((k.o.foot[0] - o.foot[0]) * ar, k.o.foot[1] - o.foot[1]); if (d < bd) { bd = d; best = k; } });
+    if (best) free.splice(free.indexOf(best), 1); else if (weak) return; else { best = {hist: [], door: 0, coming: 0}; station.tracks.push(best); }
+    best.o = o; best.seen = now;
+    best.d = B ? distTo(o.foot, B.pts, ar) : 9;
+    best.hist.push([now, best.d]); while (best.hist.length > 2 && now - best.hist[0][0] > 1500) best.hist.shift();
+    if (now - best.hist[0][0] > 400 && best.hist[0][1] - best.d > .035) best.coming = now;
+    if (inZ(o, B)) { if (!best.door) best.door = now; } else best.door = 0;
+  });
+  station.tracks = station.tracks.filter(function(k){ return now - k.seen < 1800; });
+  var hold = Math.max(0, parseFloat($('sHold').value) || 0) * 1000, top = 0, who = null;
+  if (!station.bus) station.tracks.forEach(function(k){
+    var s = k.door ? (now - k.door >= hold ? 3 : 2) : inZ(k.o, A) ? (k.coming && now - k.coming < 2500 ? 2 : 1) : 0;
+    if (s > top || (s && s === top && k.d < who.d)) { top = s; who = k; }
+  });
+  station.aim = who ? {at: [who.o.mid[0], who.o.mid[1]], r: Math.max(who.o.h * .62, .1)} : null;
+  /* Sobe na hora; só desce depois de 1,2 s, para não ficar piscando. */
+  if (top >= station.stage) { station.low = 0; setStage(top); }
+  else { if (!station.low) station.low = now; if (now - station.low > 1200) { station.low = 0; setStage(top); } }
+  lockStep(now); stationInfo();
+}
+function drawLight(v){
+  if (!station.on || !running) return;
+  var L = toScreen(station.lamp, v), l = station.light;
+  if ($('sDark').checked) { zx.fillStyle = 'rgba(3,6,14,.62)'; zx.fillRect(v.x, v.y, v.w, v.h); }
+  if (l && l.a > .02) {
+    var c = toScreen(l.at, v), R = l.r * v.h, g;
+    if ($('sDark').checked) {
+      zx.save(); zx.globalCompositeOperation = 'destination-out';
+      g = zx.createRadialGradient(c[0], c[1], R * .55, c[0], c[1], R * 1.15); g.addColorStop(0, 'rgba(0,0,0,' + l.a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      zx.fillStyle = g; zx.fillRect(c[0] - R * 1.2, c[1] - R * 1.2, R * 2.4, R * 2.4); zx.restore();
+    }
+    var an = Math.atan2(c[1] - L[1], c[0] - L[0]), nx = -Math.sin(an), ny = Math.cos(an);
+    g = zx.createLinearGradient(L[0], L[1], c[0], c[1]); g.addColorStop(0, 'rgba(255,246,205,' + .62 * l.a + ')'); g.addColorStop(1, 'rgba(255,246,205,' + .1 * l.a + ')');
+    zx.beginPath(); zx.moveTo(L[0] + nx * 5, L[1] + ny * 5); zx.lineTo(c[0] + nx * R * .9, c[1] + ny * R * .9); zx.lineTo(c[0] - nx * R * .9, c[1] - ny * R * .9); zx.lineTo(L[0] - nx * 5, L[1] - ny * 5); zx.closePath(); zx.fillStyle = g; zx.fill();
+    zx.beginPath(); zx.arc(c[0], c[1], R, 0, 7); zx.strokeStyle = 'rgba(255,246,205,' + .75 * l.a + ')'; zx.lineWidth = 2; zx.stroke();
+  }
+  zx.beginPath(); zx.arc(L[0], L[1], 9, 0, 7); zx.fillStyle = l && l.a > .02 ? '#FFF6CD' : '#55585d'; zx.fill(); zx.lineWidth = 2; zx.strokeStyle = '#0B0C0D'; zx.stroke();
+}
+/* O facho gira com velocidade limitada, como um refletor motorizado de verdade. */
+function lightLoop(t){
+  if (!station.on) { station.raf = 0; return; }
+  var dt = Math.min(.1, (t - (station.t || t)) / 1000); station.t = t;
+  var a = station.aim && station.stage > 0 ? station.aim : null, l = station.light;
+  if (a) {
+    if (!l || l.a < .02) l = station.light = {at: a.at.slice(), r: a.r, a: .03};
+    var k = 1 - Math.exp(-dt * 7), dx = (a.at[0] - l.at[0]) * k, dy = (a.at[1] - l.at[1]) * k, m = Math.hypot(dx, dy), mx = 1.2 * dt;
+    if (m > mx) { dx *= mx / m; dy *= mx / m; }
+    l.at = [l.at[0] + dx, l.at[1] + dy]; l.r += (a.r - l.r) * k; l.a = Math.min(1, l.a + dt * 5);
+  } else if (l && station.stage === 0) { l.a = Math.max(0, l.a - dt * 3); }
+  drawZones(); station.raf = requestAnimationFrame(lightLoop);
+}
+function toggleStation(){
+  audio();
+  if (!station.on && (!zoneRole('pista') || !zoneRole('porta'))) { stationInfo(); $('sInfo').textContent = 'Antes de ativar, desenhe a ' + (!zoneRole('pista') ? 'pista' : 'porta') + '.'; return; }
+  station.on = !station.on; station.tracks = []; station.aim = null; station.light = null; station.low = 0; station.bus = false; station.stage = 0;
+  $('sOn').textContent = station.on ? 'Desativar proteção' : '3. Ativar proteção';
+  rules.forEach(function(r){ r.active = false; r.since = 0; r.lost = 0; });
+  lock.emerg = false; if (lock.on) setLock(false, 'Proteção desativada: portas liberadas');
+  setStage(0); renderRules(); outputs(); stationInfo(); lockView(); drawZones();
+  if (station.on) { loadBodies(); if (!station.raf) station.raf = requestAnimationFrame(lightLoop); }
+}
+$('sPista').onclick = function(){ begin('poly', 'pista'); };
+$('sPorta').onclick = function(){ begin('rect', 'porta'); };
+$('sOn').onclick = toggleStation;
+$('sEmerg').onclick = function(){
+  lock.emerg = !lock.emerg;
+  if (lock.emerg) { if (lock.on) setLock(false, 'EMERGÊNCIA: portas liberadas'); else logEvent('EMERGÊNCIA: portas liberadas'); speak('Emergência. Portas liberadas.'); }
+  else logEvent('Trava rearmada');
+  lockView();
+};
+['sHold', 'sDark', 'sVoice', 'sLock', 'sFree', 'sSay1', 'sSay2'].forEach(function(i){ $(i).addEventListener('change', function(){ saveStation(); lockView(); drawZones(); }); });
+
+async function loadHands(){
+  if (handState) return;
+  handState = 'loading'; var before = $('msg').textContent;
+  say('Carregando o reconhecimento de mãos...');
+  try {
+    handAI = await createAI(function(V, w){ return V.GestureRecognizer.createFromOptions(w, {baseOptions: {modelAssetPath: 'gesture_recognizer.task', delegate: 'CPU'}, runningMode: 'VIDEO', numHands: 4}); });
+    handState = 'ready'; say(before.indexOf('Carregando') === 0 ? 'Mãos prontas.' : before);
+  } catch (e) { console.error(e); handState = 'error'; say('Não consegui carregar o reconhecimento de mãos neste navegador.', true); }
+}
+function readHands(vw, vh){
+  var pula = alterna() && tick % 2 === 0; if (!pula) hands = [];
+  if (station.on || !rules.some(isHandRule)) { $('rHand').textContent = '-'; return; }
+  if (handState !== 'ready') { loadHands(); $('rHand').textContent = handState === 'error' ? 'indisponível' : 'carregando'; return; }
+  if (!pula) { var res = handAI.recognizeForVideo(video, performance.now());
+  hands = res.landmarks.map(function(L, i){
+    var P = L.map(function(p){ return [p.x * vw, p.y * vh]; });
+    var D = function(a, b){ return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); };
+    var palm = Math.max(D(0, 9), D(5, 17)), up = [[8, 6], [12, 10], [16, 14], [20, 18]].map(function(q){ return D(q[0], 0) > D(q[1], 0) * 1.12; });
+    var thumb = D(4, 17) > D(3, 17) * 1.08 && D(4, 5) > palm * 0.5;
+    var g = res.gestures[i] && res.gestures[i][0], name = g && g.score >= 0.5 && GEST_PT[g.categoryName] ? g.categoryName : null;
+    if (D(4, 8) < palm * 0.32 && up[1] && up[2] && up[3]) name = 'OK';
+    return {name: name, fingers: up.filter(Boolean).length + (thumb ? 1 : 0), at: [(L[0].x + L[9].x) / 2, (L[0].y + L[9].y) / 2], P: P};
+  }); }
+  octx.lineWidth = Math.max(2, vw / 300);
+  hands.forEach(function(h){
+    octx.strokeStyle = '#FFD400'; octx.fillStyle = '#FFFFFF';
+    BONES.forEach(function(b){ octx.beginPath(); octx.moveTo(h.P[b[0]][0], h.P[b[0]][1]); octx.lineTo(h.P[b[1]][0], h.P[b[1]][1]); octx.stroke(); });
+    h.P.forEach(function(p){ octx.beginPath(); octx.arc(p[0], p[1], Math.max(2.5, vw / 220), 0, 7); octx.fill(); });
+  });
+  var n = hands.reduce(function(s, h){ return s + h.fingers; }, 0);
+  $('rHand').textContent = !hands.length ? 'nenhuma' : hands.map(function(h){ return h.name ? GEST_PT[h.name] : 'mão'; }).join(' + ') + ' (' + n + (n === 1 ? ' dedo)' : ' dedos)');
+}
+
+/* ---------- Análise de cada quadro ---------- */
+var reading = {count: 0, faces: [], frame: null};
+/* ---------- Rosto: motor leve, feito para celular (mesmo motor das mãos e do corpo) ---------- */
+var faceAI = null, faceState = '', tick = 0, lastImg = null, lastFrame = null, custo = 0;
+async function loadFace(){
+  if (faceState) return; faceState = 'loading';
+  try {
+    faceAI = await createAI(function(V, w){ return V.FaceLandmarker.createFromOptions(w, {baseOptions: {modelAssetPath: 'rosto.task', delegate: 'CPU'}, runningMode: 'VIDEO', numFaces: /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 1 : 3, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.4}); });
+    /* Aquece o motor para o primeiro quadro da câmera já sair rápido. */
+    var c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 64, 64); faceAI.detectForVideo(c, performance.now());
+    faceState = 'ready';
+  } catch (e) { console.error(e); faceState = 'error'; throw e; }
+}
+var ultimo = [];
+/* Celular mais lento com regra de mão: um quadro lê o rosto, o seguinte lê a mão. */
+function alterna(){ return custo > 40 && handState === 'ready' && rules.some(isHandRule); }
+function readFaces(vw, vh){
+  if (faceState !== 'ready') return [];
+  if (alterna() && tick % 2 === 0) return ultimo;
+  var out = faceAI.detectForVideo(video, performance.now());
+  return ultimo = out.faceLandmarks.map(function(L, i){
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0; for (var j = 0; j < L.length; j++) { var p = L[j]; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    var B = {}; out.faceBlendshapes[i].categories.forEach(function(c){ B[c.categoryName] = c.score; });
+    var m = function(a){ return (B[a + 'Left'] + B[a + 'Right']) / 2; }, u = function(v){ return Math.max(0, Math.min(1, v)); };
+    var happy = u(m('mouthSmile') / 0.55), surprised = u(B.jawOpen / 0.5 * 0.85 + Math.max(B.browInnerUp, m('eyeWide')) * 0.35) * (1 - happy * 0.7);
+    var angry = u((m('browDown') - 0.4) / 0.3) * (1 - happy), sad = u(m('mouthFrown') / 0.4) * (1 - happy);
+    return {detection: {box: {x: x0 * vw, y: y0 * vh, width: (x1 - x0) * vw, height: (y1 - y0) * vh}}, expressions: {happy: happy, surprised: surprised, angry: angry, sad: sad, fearful: 0, disgusted: 0, neutral: u(1 - Math.max(happy, surprised, angry, sad))}};
+  });
+}
+function analyze(res){
+  var vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw) return;
+  var sw = 320, sh = Math.max(1, Math.round(320 * vh / vw)), k = sw / vw;
+  if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
+  /* Ler as cores da imagem é caro no celular: só no ritmo em que a cor é usada. */
+  var cor = !station.on && rules.some(function(r){ return r.cond.type === 'shirt' || r.cond.type === 'object'; }), novo = !lastImg || lastImg.width !== sw || lastImg.height !== sh || tick % (cor ? 2 : 10) === 0;
+  tick++;
+  if (novo) { sctx.drawImage(video, 0, 0, sw, sh); lastImg = sctx.getImageData(0, 0, sw, sh); lastFrame = cor ? fractions(lastImg, 0, 0, sw, sh, true) : null; }
+  var img = lastImg;
+  if (overlay.width !== vw || overlay.height !== vh) { overlay.width = vw; overlay.height = vh; }
+  octx.clearRect(0, 0, vw, vh);
+  octx.lineWidth = Math.max(2, vw / 240);
+
+  var faces = res.map(function(r){
+    var b = r.detection.box, f = {box: b, expr: r.expressions, torso: null, at: [[(b.x + b.width / 2) / vw, (b.y + b.height / 2) / vh]]};
+    var tx0 = Math.max(0, b.x - 0.35 * b.width), tx1 = Math.min(vw, b.x + 1.35 * b.width);
+    var ty0 = Math.min(vh, b.y + 1.3 * b.height), ty1 = Math.min(vh, ty0 + 1.3 * b.height);
+    if (ty1 - ty0 > 0.25 * b.height && tx1 > tx0) {
+      f.torso = fractions(img, Math.floor(tx0 * k), Math.floor(ty0 * k), Math.floor(tx1 * k), Math.floor(ty1 * k), false);
+      f.at.push([(tx0 + tx1) / 2 / vw, (ty0 + ty1) / 2 / vh]);
+      octx.strokeStyle = 'rgba(92,141,240,.9)'; octx.setLineDash([8, 6]);
+      octx.strokeRect(tx0, ty0, tx1 - tx0, ty1 - ty0); octx.setLineDash([]);
+    }
+    octx.strokeStyle = '#FFD400'; octx.strokeRect(b.x, b.y, b.width, b.height);
+    return f;
+  }).sort(function(a, b){ return b.box.width * b.box.height - a.box.width * a.box.height; });
+
+  reading = {count: faces.length, faces: faces, frame: lastFrame, img: img};
+  try { readBodies(vw, vh); } catch (e) { console.error(e); }
+  $('rCount').textContent = String(Math.max(faces.length, bodies.length));
+  var f0 = faces[0];
+  if (f0) {
+    var best = 'neutral'; Object.keys(EXPR_PT).forEach(function(e){ if (f0.expr[e] > f0.expr[best]) best = e; });
+    $('rExpr').textContent = EXPR_PT[best] + ' ' + Math.round(f0.expr[best] * 100) + '%';
+    if (f0.torso) { var tc = topColor(f0.torso); $('rShirt').textContent = tc + ' ' + Math.round(f0.torso[tc] * 100) + '%'; }
+    else $('rShirt').textContent = 'fora da imagem';
+  } else { $('rExpr').textContent = '-'; $('rShirt').textContent = '-'; }
+  try { readHands(vw, vh); } catch (e) { console.error(e); hands = []; }
+  evaluate(); stationStep(vw, vh);
+}
+
+function test(rule){
+  var c = rule.cond, R = reading, fs = R.faces, fr = R.frame, hs = hands, bs = bodies;
+  if (!R.img) return false;
+  if (rule.zone) {
+    var z = zoneById(rule.zone); if (!z) return false;
+    fs = fs.filter(function(f){ return f.at.some(function(p){ return inside(p[0], p[1], z.pts); }) !== rule.outside; });
+    bs = bs.filter(function(o){ return (inside(o.foot[0], o.foot[1], z.pts) || inside(o.mid[0], o.mid[1], z.pts)) !== rule.outside; });
+    hs = hs.filter(function(h){ return inside(h.at[0], h.at[1], z.pts) !== rule.outside; });
+    if (c.type === 'object') fr = zoneFractions(R.img, z.pts, rule.outside);
+  }
+  if (isHandRule(rule)) {
+    if (handState !== 'ready') return false;
+    var yes = c.type === 'hand' ? hs.length >= c.n : c.type === 'gesture' ? hs.some(function(h){ return h.name === c.name; })
+      : hs.length > 0 && (hs.some(function(h){ return h.fingers === c.n; }) || hs.reduce(function(s, h){ return s + h.fingers; }, 0) === c.n);
+    return c.neg ? !yes : yes;
+  }
+  if (c.type === 'count') return c.op === 'lt' ? Math.max(fs.length, bs.length) < c.n : Math.max(fs.length, bs.length) >= c.n;
+  if (c.type === 'object') return !!fr && (c.neg ? fr[c.color] < 0.03 : fr[c.color] >= 0.08);
+  if (c.type === 'expr') {
+    if (c.neg) return fs.length > 0 && fs.every(function(f){ return f.expr.happy < 0.3; });
+    return fs.some(function(f){ return f.expr[c.name] >= 0.6; });
+  }
+  var withT = fs.filter(function(f){ return f.torso; });
+  if (c.neg) return withT.length > 0 && withT.some(function(f){ return f.torso[c.color] < 0.2; });
+  return withT.some(function(f){ return f.torso[c.color] >= 0.28; });
+}
+
+/* ---------- Regras e disparos ---------- */
+var seq = 0, KEY = 'zelo-visao-regras-v1' + (/modo=brt/.test(location.search) ? '-brt' : '');
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(rules.map(pack))); } catch (e) {} }
+function pack(r){ return {text: r.text, zone: r.zone}; }
+function addRule(text, quiet, zone){
+  var r = parseRule(text);
+  if (!r) return false;
+  if (zone) { r.zone = zone; r.zoneMissing = false; }
+  if (r.zoneMissing) return 'zone';
+  r.id = ++seq; r.active = false; r.since = 0; r.lost = 0;
+  rules.push(r); renderRules(); if (!quiet) save();
+  return true;
+}
+function renderRules(){
+  var ul = $('rules'); ul.textContent = '';
+  if (!rules.length) { var e = document.createElement('li'); e.className = 'none'; e.style.border = '0'; e.style.background = 'none'; e.textContent = 'Nenhuma regra. Escreva uma acima.'; ul.appendChild(e); return; }
+  rules.forEach(function(r){
+    var li = document.createElement('li'); li.id = 'rule' + r.id; if (r.active) li.className = 'hot';
+    var t = document.createElement('div'); t.className = 'txt'; t.textContent = r.text;
+    var side = document.createElement('div'); side.className = 'side';
+    var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = r.zone && !zoneById(r.zone) ? 'SEM ÁREA' : station.on ? 'EM PAUSA' : r.active ? 'DISPARADA' : 'ARMADA';
+    var x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Remover regra: ' + r.text);
+    x.onclick = function(){ rules = rules.filter(function(q){ return q !== r; }); renderRules(); save(); outputs(); };
+    side.appendChild(pill); side.appendChild(x);
+    var d = describe(r), u = document.createElement('div'); u.className = 'und';
+    var e1 = document.createElement('em'); e1.textContent = 'Quando: '; var e2 = document.createElement('em'); e2.textContent = '  Então: ';
+    u.appendChild(e1); u.appendChild(document.createTextNode(d.when)); u.appendChild(e2); u.appendChild(document.createTextNode(d.then));
+    li.appendChild(t); li.appendChild(side); li.appendChild(u); ul.appendChild(li);
+  });
+}
+function evaluate(){
+  if (station.on) return;
+  var now = performance.now(), changed = false;
+  rules.forEach(function(r){
+    var raw = test(r);
+    if (raw) { r.lost = 0; if (!r.since) r.since = now; if (!r.active && now - r.since >= r.hold) { r.active = true; changed = true; fire(r); } }
+    else { r.since = 0; if (r.active) { if (!r.lost) r.lost = now; if (now - r.lost   >= 450) { r.active = false; r.lost = 0; changed = true; } } }
+  });
+  if (changed) { renderRules(); outputs(); }
+}
+var logItems = [];
+function logEvent(text){
+  var t = new Date().toLocaleTimeString('pt-BR');
+  logItems.unshift({t: t, text: text}); logItems = logItems.slice(0, 6);
+  var ol = $('log'); ol.textContent = '';
+  logItems.forEach(function(it){ var li = document.createElement('li'); var b = document.createElement('b'); b.textContent = it.t + '  '; li.appendChild(b); li.appendChild(document.createTextNode(it.text)); ol.appendChild(li); });
+}
+function fire(r){
+  logEvent(r.text);
+  r.actions.forEach(function(a){ if (a.type === 'beep') beep(); if (a.type === 'speak') speak(a.text); });
+}
+function outputs(){
+  var act = rules.filter(function(r){ return r.active; });
+  var has = function(t){ return act.some(function(r){ return r.actions.some(function(a){ return a.type === t; }); }); };
+  var brt = station.on && station.stage === 3, on = act.length > 0 || brt;
+  $('relay').classList.toggle('on', on); $('relayTxt').textContent = on ? 'FECHADO' : 'ABERTO';
+  stage.classList.toggle('alarm', on); stage.classList.toggle('flash', has('flash'));
+  siren(has('siren') || brt); drawZones();
+}
+
+/* ---------- Som ---------- */
+var ac = null, sir = null;
+function audio(){ try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+function siren(on){
+  if (!ac) return;
+  try {
+    if (on && !sir) {
+      var o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 900; l.frequency.value = 1.6; lg.gain.value = 320;
+      l.connect(lg); lg.connect(o.frequency); g.gain.value = 0.0001; o.connect(g); g.connect(ac.destination);
+      g.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 0.08); o.start(); l.start(); sir = {o: o, l: l, g: g};
+    } else if (!on && sir) {
+      var s = sir; sir = null; s.g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.15);
+      setTimeout(function(){ try { s.o.stop(); s.l.stop(); } catch (e) {} }, 220);
+    }
+  } catch (e) {}
+}
+function beep(){
+  if (!ac) return;
+  try { for (var i = 0; i < 3; i++) { var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.22; o.type = 'square'; o.frequency.value = 1320; g.gain.setValueAtTime(0.18, t); g.gain.setValueAtTime(0.0001, t + 0.12); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.14); } } catch (e) {}
+}
+function duck(on){ if (sir && ac) try { sir.g.gain.cancelScheduledValues(ac.currentTime); sir.g.gain.setTargetAtTime(on ? 0.035 : 0.22, ac.currentTime, 0.05); } catch (e) {} }
+function speak(text){
+  try {
+    var u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices().filter(function(v){ return /^pt[-_]BR/i.test(v.lang); });
+    var v = vs.filter(function(x){ return x.localService; })[0] || vs[0]; if (v) u.voice = v;
+    u.lang = 'pt-BR'; u.onstart = function(){ duck(true); }; u.onend = u.onerror = function(){ duck(false); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- Câmera e vídeo ---------- */
+var stream = null, busy = false, ready = false, opts = null, blobUrl = null;
+function say(t, err){ var m = $('msg'); m.textContent = t; m.className = err ? 'msg err' : 'msg'; }
+/* No celular, a câmera ocupa a tela inteira enquanto estiver ligada. */
+function telaCheia(on){
+  var el = document.documentElement;
+  on = on && parent !== window && matchMedia('(max-width:760px)').matches;
+  if (on === el.classList.contains('cheia')) return;
+  el.classList.toggle('cheia', on); parent.postMessage({zeloTela: on ? 1 : 0}, location.origin); setTimeout(drawZones, 60);
+}
+function stopSource(){
+  running = false; setMode(null);
+  if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  video.pause(); video.removeAttribute('src'); video.srcObject = null;
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  stage.classList.remove('live', 'mirror'); octx.clearRect(0, 0, overlay.width, overlay.height);
+  reading = {count: 0, faces: [], frame: null}; hands = []; bodies = []; buses = []; station.tracks = []; station.aim = null; station.bus = false; if (station.on) setStage(0); if (lock.on) setLock(false, 'Câmera desligada: portas liberadas'); stationInfo();
+  rules.forEach(function(r){ r.active = false; r.since = 0; r.lost = 0; }); renderRules(); outputs();
+  $('btnCam').textContent = 'Ligar câmera';
+  ['rCount', 'rExpr', 'rShirt', 'rHand'].forEach(function(i){ $(i).textContent = '-'; });
+}
+function go(){ running = true; if (window.__baixar && !/modo=brt/.test(location.search)) setTimeout(function(){ window.__baixar('gesture_recognizer.task').catch(function(){}); }, 4000); stage.classList.add('live'); telaCheia(true); stationInfo(); drawZones(); loop(); }
+var VIRTUAL = /immersed|transcreen|virtual|\bobs\b|snap camera|manycam|droidcam|iriun|epoccam|\bndi\b|xsplit/i, CAMKEY = 'zelo-visao-camera-v1' + (/modo=brt/.test(location.search) ? '-brt' : ''), triedReal = false;
+async function cameras(){ try { return (await navigator.mediaDevices.enumerateDevices()).filter(function(d){ return d.kind === 'videoinput' && d.deviceId; }); } catch (e) { return []; } }
+async function startCam(deviceId, auto){
+  if (!auto) triedReal = false;
+  stopSource(); audio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador não liberou a câmera. Tente em outro navegador ou use um vídeo gravado.', true); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: false, video: deviceId ? {deviceId: {exact: deviceId}} : matchMedia('(max-width:760px)').matches ? {width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 30}, facingMode: 'user'} : {width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30}, facingMode: 'user'}});
+  } catch (e) {
+    say(e && e.name === 'NotFoundError' ? 'Nenhuma câmera encontrada neste computador.' : 'A câmera não foi autorizada. Permita o acesso no navegador e tente de novo, ou use um vídeo gravado.', true); return;
+  }
+  var list = await cameras(), track = stream.getVideoTracks()[0], fav = null, want = null;
+  if (!deviceId && !triedReal) {
+    /* Sem escolha manual: usa a última câmera escolhida ou troca uma câmera virtual pela física. */
+    triedReal = true;
+    try { fav = localStorage.getItem(CAMKEY); } catch (e) {}
+    want = fav && list.filter(function(d){ return d.label === fav; })[0];
+    if (!want && VIRTUAL.test(track.label)) want = list.filter(function(d){ return d.label && !VIRTUAL.test(d.label); })[0];
+    if (want && want.label !== track.label) {
+      var old = stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {deviceId: {exact: want.deviceId}}}); old.getTracks().forEach(function(x){ x.stop(); }); }
+      catch (e) { stream = old; }
+    }
+  }
+  video.srcObject = stream; stage.classList.add('mirror');
+  try { await video.play(); } catch (e) {}
+  $('btnCam').textContent = 'Desligar câmera'; var camName = stream.getVideoTracks()[0].label || 'câmera'; say(ready && matchMedia('(max-width:760px)').matches ? (/modo=brt/.test(location.search) ? 'Desenhe a pista e a porta.' : 'Sorria para testar.') : (ready ? 'Ligada e analisando: ' : 'Ligada, carregando a IA: ') + camName);
+  try {
+    var devs = await cameras();
+    var sel = $('camSel'), cur = stream.getVideoTracks()[0].getSettings().deviceId; sel.textContent = '';
+    devs.forEach(function(d, i){ var o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Câmera ' + (i + 1); if (d.deviceId === cur) o.selected = true; sel.appendChild(o); });
+    sel.hidden = devs.length < 1;
+    if (VIRTUAL.test(stream.getVideoTracks()[0].label)) say('Atenção: "' + stream.getVideoTracks()[0].label + '" é uma câmera virtual e pode não mostrar imagem. ' + (devs.length > 1 ? 'Escolha outra câmera na lista ao lado do botão.' : 'O navegador não encontrou a webcam física.'), true);
+  } catch (e) {}
+  go();
+}
+stage.querySelector('.empty').onclick = function(){ if (!stream) startCam(); };
+$('fechar').onclick = function(){ stopSource(); telaCheia(false); say('Câmera desligada.'); };
+$('btnCam').onclick = function(){ if (stream) { stopSource(); say('Câmera desligada.'); } else startCam(); };
+$('camSel').onchange = function(){ try { localStorage.setItem(CAMKEY, this.options[this.selectedIndex].textContent); } catch (e) {} startCam(this.value); };
+$('fileIn').onchange = function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  stopSource(); audio(); blobUrl = URL.createObjectURL(f);
+  video.src = blobUrl; video.loop = true; video.muted = true;
+  video.play().then(function(){ say('Analisando o vídeo gravado.'); go(); }).catch(function(){ say('Não consegui abrir este vídeo.', true); });
+  this.value = '';
+};
+async function loop(){
+  if (!running) return;
+  if (ready && !busy && video.readyState >= 2 && video.videoWidth) {
+    busy = true; var t0 = performance.now();
+    try { analyze(station.on ? [] : readFaces(video.videoWidth, video.videoHeight)); } catch (e) { console.error(e); }
+    busy = false; custo = custo ? custo * .8 + (performance.now() - t0) * .2 : performance.now() - t0;
+    if (window.__demo) window.__demo.custo = custo;
+  }
+  /* Próximo quadro logo em seguida, deixando uma folga para a tela não travar. */
+  setTimeout(loop, Math.max(8, Math.min(40, custo * .35)));
+}
+
+/* ---------- Início ---------- */
+var EXAMPLES = ['Se eu sorrir, toca a sirene', 'Se eu fizer joia com a mão, toca a sirene', 'Se eu mostrar 3 dedos, apita', 'Se eu estiver com camisa amarela, pisca a tela', 'Se aparecer algo amarelo dentro do quadrado, toca a sirene', 'Se alguém entrar na área, fala "área restrita"', 'Se aparecerem 2 ou mais pessoas, fala "área restrita"', 'Se eu mostrar algo vermelho, apita', 'Se não tiver ninguém por 5 segundos, toca a sirene', 'Se eu ficar surpreso, apita'];
+EXAMPLES.filter(function(t){ return !/ninguém|surpreso|área|2 ou mais/.test(t); }).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function(){ audio(); var ok = !rules.some(function(q){ return q.text === t; }) && addRule(t); if (ok === 'zone') { $('ruleIn').value = t; $('perr').textContent = 'Desenhe um quadrado sobre a imagem e clique em Criar.'; } else $('perr').textContent = ''; }; $('chips').appendChild(b); });
+$('form').addEventListener('submit', function(ev){
+  ev.preventDefault(); audio();
+  var t = $('ruleIn').value.trim(); if (!t) return;
+  var ok = addRule(t);
+  if (ok === 'zone') $('perr').textContent = 'Essa regra fala de uma área que ainda não existe. Desenhe com "Quadrado" ou "Forma livre" embaixo da câmera e clique em Criar de novo.';
+  else if (ok) { $('ruleIn').value = ''; $('perr').textContent = ''; }
+  else $('perr').textContent = 'Não entendi a condição. Por enquanto entendo: sorriso e outras expressões, gestos da mão (joia, paz e amor, OK, mão aberta ou fechada, número de dedos), cor da roupa, objeto de uma cor e quantidade de pessoas, na imagem toda ou dentro de uma área desenhada.';
+});
+function start(d){
+  var saved = null, zs = null;
+  try { zs = JSON.parse(localStorage.getItem(ZKEY) || 'null'); } catch (e) {}
+  if (!Array.isArray(zs)) zs = d && Array.isArray(d.zones) ? d.zones : [];
+  zones = zs.filter(function(z){ return z && Array.isArray(z.pts) && z.pts.length > 2 && z.id; }); renderZones();
+  var sd = null; try { sd = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
+  loadStation(sd || (d && d.station)); setStage(0); stationInfo();
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!Array.isArray(saved)) saved = d && Array.isArray(d.rules) ? d.rules : null;
+  (saved || ['Se eu sorrir, toca a sirene']).forEach(function(t){ typeof t === 'string' ? addRule(t, true) : t && t.text && addRule(String(t.text), true, t.zone); });
+  renderRules();
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function(){ return {rules: rules.map(pack), zones: zones, station: stationData()}; });
+}
+var hot0 = window.claude && window.claude.hot;
+if (hot0 && hot0.ready) hot0.ready(start); else start({});
+
+(async function(){
+  try {
+    if (/modo=brt/.test(location.search)) await loadBodies(); else await loadFace();
+    ready = true; window.__pct = null;
+    if (running) say('Pronto. ' + (/modo=brt/.test(location.search) ? 'Analisando.' : 'Sorria para testar.')); else say('IA pronta. Ligue a câmera.');
+  } catch (e) { console.error(e); say('Não consegui carregar a IA neste navegador.', true); }
+})();
+window.__progresso = function(p){ if (!ready) say((running ? 'Câmera ligada. ' : '') + 'Preparando a IA: ' + Math.round(p * 100) + '%'); };
+
+if (parent !== window) { var lastH = 0; new ResizeObserver(function(){ var h = Math.ceil(document.body.getBoundingClientRect().height); if (h !== lastH) { lastH = h; parent.postMessage({zeloVisao: h}, location.origin); } }).observe(document.body); }
+window.__demo = {parse: parseRule, describe: describe, get reading(){ return reading; }, get rules(){ return rules; }, get zones(){ return zones; }, get hands(){ return hands; }, get bodies(){ return bodies; }, get buses(){ return buses; }, station: station, lock: lock, get ready(){ return ready; }};
+})();
+</script>
+</body>
+</html>

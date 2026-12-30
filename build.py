@@ -10,6 +10,9 @@ e = html.escape
 P = {p["slug"]: p for p in PRODUCTS}
 for i, p in enumerate(PRODUCTS):
     p["num"] = "%02d" % (i + 1)
+# IA para câmeras: tecnologia com página própria (ia_cameras.html); entra no catálogo, no rodapé e no formulário, mas não na lista de equipamentos
+IA = dict(slug="ia-para-cameras", name="IA para câmeras", tipo="Tecnologia · câmeras", segs=SEG_ORDER, img="ia-para-cameras/assets/cartao.jpg",
+          desc="Escreva em português o que a câmera deve observar. O sistema responde com luz, voz, sirene ou com o portão.")
 WA_LINK = "https://wa.me/" + CONTACT["wa_num"]
 INDEX = []
 
@@ -68,7 +71,7 @@ def header(R, active):
 
 def footer(R):
     c = CONTACT
-    prods = "".join(f'<a href="{R}produtos/{p["slug"]}.html">{e(p["name"])}</a>' for p in PRODUCTS)
+    prods = "".join(f'<a href="{R}produtos/{p["slug"]}.html">{e(p["name"])}</a>' for p in PRODUCTS + [IA])
     segs = "".join(f'<a href="{R}solucoes/{s}.html">{e(SEGS[s]["name"])}</a>' for s in SEG_ORDER)
     return f"""</main>
 <footer class="foot"><div class="wrap cols">
@@ -149,7 +152,7 @@ def cimg(R, name, alt, lazy=True):
 
 def product_card(R, p):
     return f"""<a class="card" href="{R}produtos/{p['slug']}.html" data-seg="{' '.join(p['segs'])}">
-{cimg(R, p['card'], p['name'])}
+{f'<img src="{R}produtos/{p["img"]}" alt="Imagem ilustrativa: {e(p["name"])}" loading="lazy">' if p is IA else cimg(R, p['card'], p['name'])}
 <div class="in"><span class="tag">{e(p['tipo'])}</span><h3>{e(p['name'])}</h3><p>{e(p['desc'])}</p><span class="more">Ver produto →</span></div></a>"""
 
 
@@ -197,7 +200,7 @@ def tiles(items):
 def orcamento(R, produto=None, title="Peça o orçamento do seu portão ou porta.", id_="orcamento"):
     segopts = "".join(f"<option>{e(SEGS[s]['name'])}</option>" for s in SEG_ORDER)
     popts = '<option value="">Não sei, quero uma indicação</option>' + "".join(
-        f'<option value="{p["slug"]}"{" selected" if p["slug"] == produto else ""}>{e(p["name"])}</option>' for p in PRODUCTS)
+        f'<option value="{p["slug"]}"{" selected" if p["slug"] == produto else ""}>{e(p["name"])}</option>' for p in PRODUCTS + [IA])
     c = CONTACT
     return sec(f"""<div class="g2 top">
 <div><div class="kicker">Orçamento</div><h2 class="h">{e(title)}</h2><div class="rule" style="margin:22px 0"></div>
@@ -466,12 +469,16 @@ def build_solucoes():
 def build_produtos():
     R = ""
     b = hero(R, "render-porta.jpg", "Produtos", "Portões e portas rápidas Zelo.", "Equipamentos exclusivos e patenteados, desenvolvidos pela engenharia Zelo. Filtre por segmento ou use a busca.", small=True, strip=False)
-    b += sec(head2("Catálogo 2026", "Todos os produtos.") + filters("#lista-produtos > a") + '<div class="g3" id="lista-produtos" style="margin-top:20px">' + "".join(product_card(R, p) for p in PRODUCTS) + "</div>")
+    b += sec(head2("Catálogo 2026", "Todos os produtos.") + filters("#lista-produtos > a") + '<div class="g3" id="lista-produtos" style="margin-top:20px">' + "".join(product_card(R, p) for p in PRODUCTS + [IA]) + "</div>")
     b += orcamento(R)
-    write("produtos.html", R, "Produtos · Zelo Equipamentos", "Catálogo de portões e portas rápidas Zelo: Smart Gate, Smart Fold, portas industriais, Zelo Marketing, Mobi, BRT, Ultra e Combate.", b, "produtos")
+    write("produtos.html", R, "Produtos · Zelo Equipamentos", "Catálogo de portões e portas rápidas Zelo: Smart Gate, Smart Fold, portas industriais, Zelo Marketing, Mobi, BRT, Ultra, Combate e IA para câmeras.", b, "produtos")
     add_index("Todos os produtos", "produtos.html", "Página", "Catálogo completo de equipamentos Zelo.", "catálogo linha equipamentos")
     for p in PRODUCTS:
         product_page(p)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ia_cameras.html"), encoding="utf-8") as f:
+        write("produtos/ia-para-cameras.html", "../", "IA para câmeras Zelo: escreva a regra em português · Zelo Equipamentos",
+              "Escreva em português o que a câmera deve observar e o que o portão, a luz ou a sirene devem fazer. Experimente com a sua própria câmera.", f.read(), "produtos")
+    add_index(IA["name"], "produtos/ia-para-cameras.html", "Produto", IA["desc"], "inteligência artificial câmera anti-invasão detecção pessoas sirene alarme refletor gestos supermercado shopping BRT")
 
 
 def build_projetos():
